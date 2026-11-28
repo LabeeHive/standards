@@ -10,8 +10,6 @@ This document defines testing conventions using Swift Testing framework. Followi
 
 **Rules:**
 
-- Use `import Testing` instead of `XCTest`
-- Use `struct` for test suites (not `class`)
 - Use `@Test` macro for test methods
 - Use `init()` for setup
 
@@ -49,33 +47,6 @@ struct ReminderUseCaseTests {
     #expect(mockRepository.createCalled)
   }
 }
-```
-
----
-
-## Test naming
-
-**Rules:**
-
-- Format: `[method]_[condition]_[expected]`
-- No `test` prefix (Swift Testing uses `@Test` macro)
-- Use underscores to separate parts
-
-**✅ Good:**
-
-```swift
-@Test func fetchReminders_WhenNoAuthorization_ThrowsUnauthorizedError()
-@Test func submitFeedback_WithValidInput_ReturnsSuccess()
-@Test func validateTitle_WhenEmpty_ThrowsValidationError()
-@Test func execute_WithValidTitle_CreatesReminder()
-```
-
-**❌ Bad:**
-
-```swift
-@Test func testFetchReminders()                    // test prefix, missing condition
-@Test func fetchRemindersThrowsError()             // No underscores
-@Test func test_fetch_reminders()                  // test prefix
 ```
 
 ---
@@ -126,7 +97,6 @@ let user = try #require(result.user)
 
 **Rules:**
 
-- Structure all tests as Arrange-Act-Assert
 - Separate sections with blank lines
 - Keep each section focused
 
@@ -165,17 +135,22 @@ let user = try #require(result.user)
 **✅ Good:**
 
 ```swift
-@Test func addReminder_CallsRepository() async throws {
+@Test func addReminder_WithValidTitle_CallsRepository() async throws {
+  // Act
   _ = try await sut.execute(title: "Test", notes: nil, dueDate: nil, listID: nil)
 
+  // Assert
   #expect(mockRepository.createCalled)
 }
 
-@Test func addReminder_ReturnsCreatedReminder() async throws {
+@Test func addReminder_WithValidTitle_ReturnsCreatedReminder() async throws {
+  // Arrange
   mockRepository.reminderToReturn = ReminderModel(id: "1", title: "Test")
 
+  // Act
   let result = try await sut.execute(title: "Test", notes: nil, dueDate: nil, listID: nil)
 
+  // Assert
   #expect(result.id == "1")
   #expect(result.title == "Test")
 }
@@ -184,10 +159,12 @@ let user = try #require(result.user)
 **❌ Bad:**
 
 ```swift
-@Test func addReminder_WorksCorrectly() async throws {
+@Test func addReminder_WithValidTitle_WorksCorrectly() async throws {
   // Testing too many behaviors in one test
+  // Act
   let result = try await sut.execute(title: "Test", notes: nil, dueDate: nil, listID: nil)
 
+  // Assert
   #expect(mockRepository.createCalled)
   #expect(result != nil)
   #expect(result.title == "Test")
@@ -202,9 +179,9 @@ let user = try #require(result.user)
 
 **Rules:**
 
-- Use `@Suite` to group related tests
-- Nest suites for hierarchical organization
-- Use descriptive suite names
+- A type that contains `@Test` functions is a suite; `@Suite` is not required to group tests
+- Add `@Suite("…")` only to give the suite a display name, or traits such as `.serialized`
+- Nest suite types for hierarchical organization
 
 **Example:**
 
@@ -214,21 +191,31 @@ struct ReminderUseCaseTests {
 
   @Suite("Creation")
   struct Creation {
-    @Test func withValidTitle_succeeds() { }
-    @Test func withEmptyTitle_fails() { }
-    @Test func withLongTitle_fails() { }
+    @Test func create_WithValidTitle_Succeeds() {
+      // Act & Assert
+      // …
+    }
+
+    @Test func create_WithEmptyTitle_Fails() {
+      // Act & Assert
+      // …
+    }
   }
 
   @Suite("Validation")
   struct Validation {
-    @Test func titleTooLong_fails() { }
-    @Test func titleWithOnlyWhitespace_fails() { }
+    @Test func validateTitle_WhenTooLong_Fails() {
+      // Act & Assert
+      // …
+    }
   }
 
   @Suite("Deletion")
   struct Deletion {
-    @Test func existingReminder_succeeds() { }
-    @Test func nonExistentReminder_fails() { }
+    @Test func delete_WithExistingReminder_Succeeds() {
+      // Act & Assert
+      // …
+    }
   }
 }
 ```
@@ -248,6 +235,7 @@ struct ReminderUseCaseTests {
 ```swift
 @Test(arguments: ["", " ", "   ", "\t", "\n"])
 func validateTitle_WithWhitespaceOnly_ThrowsError(input: String) async {
+  // Act & Assert
   await #expect(throws: ValidationError.self) {
     try await sut.execute(title: input, notes: nil, dueDate: nil, listID: nil)
   }
@@ -255,6 +243,7 @@ func validateTitle_WithWhitespaceOnly_ThrowsError(input: String) async {
 
 @Test(arguments: [0, -1, -100])
 func setQuantity_WithInvalidValue_ThrowsError(quantity: Int) async {
+  // Act & Assert
   await #expect(throws: ValidationError.invalidQuantity) {
     try await sut.setQuantity(quantity)
   }
@@ -276,8 +265,15 @@ func setQuantity_WithInvalidValue_ThrowsError(quantity: Int) async {
 ```swift
 @Suite(.serialized)
 struct DatabaseTests {
-  @Test func createRecord_InsertsData() { }
-  @Test func deleteRecord_RemovesData() { }
+  @Test func createRecord_WithValidRecord_InsertsData() {
+    // Act & Assert
+    // …
+  }
+
+  @Test func deleteRecord_WithExistingRecord_RemovesData() {
+    // Act & Assert
+    // …
+  }
   // Tests run sequentially
 }
 ```

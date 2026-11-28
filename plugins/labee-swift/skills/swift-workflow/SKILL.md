@@ -176,11 +176,7 @@ Reach for `Skill("research")` when the question is genuinely deep: conflicting s
 - `Skill("swift-ui")` — SwiftUI views, layout, components (**if Views are added/changed**)
 - `Skill("swift-testing")` — unit tests, mock/stub, AAA pattern (**always**)
 
-**After every code change, run swift-format:**
-
-```bash
-xcrun swift-format --recursive . --in-place
-```
+**Mechanical checks are the project's tasks, not a reading exercise:** run the format and lint tasks the project declares in `caim.toml` (`caim list`), or `xcrun swift-format` where there is no caim. Bring the lint warnings on the files you changed to zero; report the reason for any warning you leave.
 
 ### Phase 6: Review Gate (PARALLEL)
 
@@ -204,9 +200,11 @@ Ask the reviewer about the code, which is what a second reader can judge. Whethe
 │    - Performance (unnecessary allocations, N+1)             │
 │    - Crash-prone patterns (force unwraps, unhandled errors) │
 │    - Memory management (retain cycles, large allocations)   │
-│    - Thread safety (MainActor, Sendable compliance)         │
+│    - Thread safety (actor isolation, Sendable correctness)  │
 └─────────────────────────────────────────────────────────────┘
 ```
+
+Formatting, member order, a missing `@MainActor` and test structure are the lint and format tasks' findings, so the reviewers do not spend their reading on them. Naming rules that no norm holds (UseCase naming, avoiding abbreviations, where constants live) are still read in review.
 
 **Give each reviewer:** the files changed in Phase 5, the task from Phase 1, and the paths to the relevant `swift-*` references. A reviewer that has not read the standards cannot enforce them, and it runs in a fresh context — a named agent type like `labee-dev-tech-lead` starts from zero and sees nothing of this conversation unless you send it (only `subagent_type: "fork"` inherits the conversation, and these reviewers are not forks).
 
@@ -223,7 +221,9 @@ Ask the reviewer about the code, which is what a second reader can judge. Whethe
 
 **REQUIRED before proceeding to localization.**
 
-**For an app target built with `xcodebuild`**, list available simulators yourself and pick a destination (SPM-only projects use `swift build`/`swift test` directly and can skip this):
+**Build and test through the project's tasks** (the build and test tasks `caim.toml` declares; `caim list`). Where there is no caim, an app target uses `xcodebuild` and an SPM-only project uses `swift build` / `swift test`.
+
+**For an iOS app target built with `xcodebuild`**, list available simulators yourself and pick a destination (macOS and SPM-only projects can skip this):
 
 ```bash
 xcrun simctl list devices available
@@ -231,16 +231,9 @@ xcrun simctl list devices available
 
 > Run this when you reach Phase 7, not earlier — `simctl` talks to CoreSimulatorService over XPC, which the command sandbox blocks. If it fails with a CoreSimulatorService/`Operation not permitted` error, re-run it with the sandbox disabled.
 
-```bash
-# Build
-swift build
-
-# Run tests
-swift test
-```
-
-**If build fails:** Fix errors, re-run swift-format, try again.
-**If tests fail:** Fix tests or implementation, re-run swift-format, try again.
+**If build fails:** Fix errors, run the format and lint tasks, try again.
+**If tests fail:** Fix tests or implementation, run the format and lint tasks, try again.
+**Before Phase 8:** the lint warnings on the files you changed are zero; report the reason for any warning you leave.
 
 ### Phase 8: Localization
 
@@ -301,12 +294,12 @@ Phase 3: Read the existing code first, then checked the two APIs the plan
 Phase 4: Present plan with deployment target considerations
 Phase 5: Skill("swift-core") + Skill("swift-architecture") + Skill("swift-testing") ← INVOKED
          (Skill("swift-ui") too if Views changed)
-         Implement with standards + swift-format
+         Implement with standards; run the format and lint tasks
 Phase 6: [PARALLEL] ← REVIEW GATE
          - Agent(labee-dev-tech-lead): "標準に沿ってる？レイヤー境界は？局所最適では？"
          - Agent(labee-dev-apm): "パフォーマンス問題ないか？クラッシュしないか？"
          → Both LGTM → proceed
-Phase 7: swift build → swift test → All green
+Phase 7: build task → test task → All green
 Phase 8: Ask user to build in Xcode
          Skill("swift-localization") ← INVOKED
 Phase 9: Skill("project-conventions") ← INVOKED

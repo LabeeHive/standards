@@ -13,7 +13,6 @@ This document defines patterns for creating and using mocks in tests. Proper moc
 ### Forbidden in tests
 
 - `ReminderService.shared` or any real singleton
-- `UserDefaults.standard`
 - `EKEventStore` direct instantiation
 - Real network communication
 - File system modifications
@@ -33,12 +32,12 @@ This document defines patterns for creating and using mocks in tests. Proper moc
 **Standard pattern:**
 
 ```swift
-class MockReminderRepository: ReminderRepositoryProtocol {
+final class MockReminderRepository: ReminderRepositoryProtocol {
   // MARK: - Call tracking
 
   var fetchAllCalled = false
   var createCalled = false
-  var createParameters: (title: String, notes: String?, dueDate: Date?, listID: String?)?
+  var createdTitle: String?
   var deleteCalled = false
   var deleteID: String?
 
@@ -71,7 +70,7 @@ class MockReminderRepository: ReminderRepositoryProtocol {
     listID: String?
   ) async throws -> ReminderModel {
     createCalled = true
-    createParameters = (title, notes, dueDate, listID)
+    createdTitle = title
 
     if shouldThrowError {
       throw errorToThrow
@@ -98,12 +97,12 @@ class MockReminderRepository: ReminderRepositoryProtocol {
 **Rules:**
 
 - Add a boolean `xxxCalled` property for each method
-- Add a `xxxParameters` property to capture arguments
+- Add a `xxxParameters` property, or one property per argument the tests check, to capture arguments
 
 **Example:**
 
 ```swift
-class MockFeedbackRepository: FeedbackRepositoryProtocol {
+final class MockFeedbackRepository: FeedbackRepositoryProtocol {
   // Call tracking
   var submitCalled = false
   var submitParameters: (feedback: String, email: String?)?
@@ -115,9 +114,11 @@ class MockFeedbackRepository: FeedbackRepositoryProtocol {
 }
 
 // In test
-@Test func submitFeedback_CallsRepository() async throws {
+@Test func submitFeedback_WithFeedback_CallsRepository() async {
+  // Act
   await viewModel.submitFeedback()
 
+  // Assert
   #expect(mockRepository.submitCalled)
   #expect(mockRepository.submitParameters?.feedback == "Test feedback")
 }
@@ -136,7 +137,7 @@ class MockFeedbackRepository: FeedbackRepositoryProtocol {
 **Example:**
 
 ```swift
-class MockUserRepository: UserRepositoryProtocol {
+final class MockUserRepository: UserRepositoryProtocol {
   // Return value control
   var userToReturn: User?
   var usersToReturn: [User] = []
@@ -151,11 +152,14 @@ class MockUserRepository: UserRepositoryProtocol {
 }
 
 // In test
-@Test func load_ReturnsUsers() async {
+@Test func load_WithUsers_ReturnsUsers() async {
+  // Arrange
   mockRepository.usersToReturn = [User(id: "1", name: "John")]
 
+  // Act
   await viewModel.load()
 
+  // Assert
   #expect(viewModel.users.count == 1)
 }
 ```
@@ -173,7 +177,7 @@ class MockUserRepository: UserRepositoryProtocol {
 **Example:**
 
 ```swift
-class MockReminderRepository: ReminderRepositoryProtocol {
+final class MockReminderRepository: ReminderRepositoryProtocol {
   var shouldThrowError = false
   var errorToThrow: Error = TestError.generic
 
@@ -187,11 +191,14 @@ class MockReminderRepository: ReminderRepositoryProtocol {
 
 // In test
 @Test func load_WhenRepositoryFails_SetsErrorMessage() async {
+  // Arrange
   mockRepository.shouldThrowError = true
   mockRepository.errorToThrow = RepositoryError.unauthorized
 
+  // Act
   await viewModel.load()
 
+  // Assert
   #expect(viewModel.errorMessage != nil)
 }
 ```
@@ -209,7 +216,7 @@ class MockReminderRepository: ReminderRepositoryProtocol {
 **❌ Bad:**
 
 ```swift
-class MockFetchRemindersUseCase: FetchRemindersUseCaseProtocol {
+final class MockFetchRemindersUseCase: FetchRemindersUseCaseProtocol {
   var reminders: [ReminderModel] = []
 
   func execute() async throws -> [ReminderModel] {
@@ -272,7 +279,7 @@ struct AddReminderUseCaseTests {
 
     // Assert
     #expect(mockRepository.createCalled)
-    #expect(mockRepository.createParameters?.title == "Test")
+    #expect(mockRepository.createdTitle == "Test")
   }
 }
 ```
@@ -289,13 +296,13 @@ struct AddReminderUseCaseTests {
 **Example:**
 
 ```swift
-class MockReminderRepository: ReminderRepositoryProtocol {
+final class MockReminderRepository: ReminderRepositoryProtocol {
   // ... properties ...
 
   func reset() {
     fetchAllCalled = false
     createCalled = false
-    createParameters = nil
+    createdTitle = nil
     deleteCalled = false
     deleteID = nil
     remindersToReturn = []
@@ -334,7 +341,7 @@ enum TestError: Error {
 **Example:**
 
 ```swift
-class MockEventKitRepository: EventKitRepositoryProtocol {
+final class MockEventKitRepository: EventKitRepositoryProtocol {
   // Call tracking
   var fetchRemindersCalled = false
   var createReminderCalled = false
@@ -399,10 +406,10 @@ protocol TimerProviderProtocol {
     withTimeInterval interval: TimeInterval,
     repeats: Bool,
     block: @escaping () -> Void
-  ) -> TimerToken
+  ) -> TimerTokenProtocol
 }
 
-protocol TimerToken {
+protocol TimerTokenProtocol {
   func invalidate()
 }
 ```
@@ -415,7 +422,7 @@ final class DefaultTimerProvider: TimerProviderProtocol {
     withTimeInterval interval: TimeInterval,
     repeats: Bool,
     block: @escaping () -> Void
-  ) -> TimerToken {
+  ) -> TimerTokenProtocol {
     let timer = Timer.scheduledTimer(
       withTimeInterval: interval,
       repeats: repeats
@@ -436,7 +443,7 @@ final class MockTimerProvider: TimerProviderProtocol {
     withTimeInterval interval: TimeInterval,
     repeats: Bool,
     block: @escaping () -> Void
-  ) -> TimerToken {
+  ) -> TimerTokenProtocol {
     scheduledTimerCallCount += 1
     storedHandler = block
     return MockTimerToken(provider: self)
@@ -452,7 +459,7 @@ final class MockTimerProvider: TimerProviderProtocol {
 **Usage in production:**
 
 ```swift
-class MouseTracker {
+final class MouseTracker {
   private let timerProvider: TimerProviderProtocol
 
   init(timerProvider: TimerProviderProtocol = DefaultTimerProvider()) {
@@ -465,12 +472,15 @@ class MouseTracker {
 
 ```swift
 @Test func start_WhenTimerFires_CallsHandler() {
+  // Arrange
   let mockTimer = MockTimerProvider()
   let tracker = MouseTracker(timerProvider: mockTimer)
 
+  // Act
   tracker.start()
   mockTimer.fire()  // Synchronous, no sleep needed
 
+  // Assert
   #expect(/* handler was called */)
 }
 ```
@@ -623,9 +633,11 @@ final class FloatingReminderViewModel {
 ```swift
 @MainActor
 @Test func updateListColor_DebouncesRapidCalls_OnlyCommitsLastColor() async {
+  // Arrange
   let mockScheduler = MockDebounceScheduler()
   let viewModel = FloatingReminderViewModel(debounceScheduler: mockScheduler)
 
+  // Act
   viewModel.updateListColor(.red)
   viewModel.updateListColor(.blue)
 
@@ -634,6 +646,7 @@ final class FloatingReminderViewModel {
   await mockScheduler.fireAll(afterSleepCallCount: 2)
   await viewModel.awaitPendingColorUpdate()
 
+  // Assert
   #expect(viewModel.committedColor == .blue)  // No real sleep: deterministic
 }
 ```
@@ -664,7 +677,7 @@ For simple cases, use closure injection instead of protocols:
 **Production code:**
 
 ```swift
-class CacheManager {
+final class CacheManager {
   private let dateGenerator: () -> Date
 
   init(dateGenerator: @escaping () -> Date = Date.init) {
@@ -682,12 +695,15 @@ class CacheManager {
 
 ```swift
 @Test func isExpired_AfterTTL_ReturnsTrue() {
+  // Arrange
   let fixedDate = Date(timeIntervalSince1970: 1000)
   let cache = CacheManager(dateGenerator: { fixedDate })
-
   let cachedAt = Date(timeIntervalSince1970: 0)
+
+  // Act
   let result = cache.isExpired(cachedAt: cachedAt, ttl: 500)
 
+  // Assert
   #expect(result == true)
 }
 ```
@@ -697,7 +713,7 @@ class CacheManager {
 **Production code:**
 
 ```swift
-class ItemFactory {
+final class ItemFactory {
   private let uuidGenerator: () -> UUID
 
   init(uuidGenerator: @escaping () -> UUID = UUID.init) {
@@ -713,12 +729,15 @@ class ItemFactory {
 **Test code:**
 
 ```swift
-@Test func createItem_UsesGeneratedUUID() {
+@Test func createItem_WithFixedUUID_UsesGeneratedUUID() {
+  // Arrange
   let fixedUUID = UUID(uuidString: "12345678-1234-1234-1234-123456789ABC")!
   let factory = ItemFactory(uuidGenerator: { fixedUUID })
 
+  // Act
   let item = factory.createItem(name: "Test")
 
+  // Assert
   #expect(item.id == "12345678-1234-1234-1234-123456789ABC")
 }
 ```

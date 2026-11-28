@@ -12,7 +12,7 @@ This document defines conventions for ViewModels in SwiftUI applications. ViewMo
 
 **Rules:**
 
-- Mark all ViewModels with `@MainActor`
+- A ViewModel holds UI state, so it is `@MainActor`: changing that state from outside the main actor races with the views reading it (regula: `observable-main-actor`, which checks `@Observable` and `ObservableObject` classes)
 - Use `@Observable` macro (recommended) or conform to `ObservableObject` (legacy)
 - Inject dependencies through the initializer
 - Keep UI-bound properties minimal
@@ -22,19 +22,16 @@ This document defines conventions for ViewModels in SwiftUI applications. ViewMo
 ```swift
 @MainActor
 @Observable
-class ProjectNameViewModel {
+final class ProjectNameViewModel {
   // MARK: - Properties
 
   var items: [Item] = []
   var isLoading = false
   var errorMessage: String?
 
-  // MARK: - Dependencies
+  // MARK: Dependencies
 
-  @ObservationIgnored
   private let fetchItemsUseCase: FetchItemsUseCaseProtocol
-
-  @ObservationIgnored
   private let deleteItemUseCase: DeleteItemUseCaseProtocol
 
   // MARK: - Initialization
@@ -87,7 +84,7 @@ class ProjectNameViewModel {
 
 **Key points for @Observable:**
 
-- Use `@ObservationIgnored` for dependencies (they don't need observation)
+- `let` properties such as injected dependencies are never observed by `@Observable`, so `@ObservationIgnored` is unnecessary on them (harmless if present)
 - No `@Published` needed - all properties are automatically observed
 - Use `@State` in View to own the ViewModel
 - Performance: Only accessed properties trigger view updates
@@ -96,14 +93,14 @@ class ProjectNameViewModel {
 
 ```swift
 @MainActor
-class ProjectNameViewModel: ObservableObject {
-  // MARK: - Published properties
+final class ProjectNameViewModel: ObservableObject {
+  // MARK: Published properties
 
   @Published var items: [Item] = []
   @Published var isLoading = false
   @Published var errorMessage: String?
 
-  // MARK: - Dependencies
+  // MARK: Dependencies
 
   private let fetchItemsUseCase: FetchItemsUseCaseProtocol
   private let deleteItemUseCase: DeleteItemUseCaseProtocol
@@ -129,43 +126,6 @@ class ProjectNameViewModel: ObservableObject {
 
 ---
 
-## @MainActor
-
-**Rules:**
-
-- Apply `@MainActor` to all ViewModels
-- This ensures UI updates happen on the main thread
-- Required for Swift 6 strict concurrency compliance
-
-**✅ Good:**
-
-```swift
-@MainActor
-class SettingsViewModel: ObservableObject {
-  @Published var settings: [Setting] = []
-
-  func load() async {
-    // Safe to update @Published properties
-    settings = await fetchSettings()
-  }
-}
-```
-
-**❌ Bad:**
-
-```swift
-class SettingsViewModel: ObservableObject {
-  @Published var settings: [Setting] = []
-
-  func load() async {
-    // May crash: updating @Published from background thread
-    settings = await fetchSettings()
-  }
-}
-```
-
----
-
 ## Dependency injection
 
 **Rules:**
@@ -179,7 +139,7 @@ class SettingsViewModel: ObservableObject {
 
 ```swift
 @MainActor
-class ReminderViewModel: ObservableObject {
+final class ReminderViewModel: ObservableObject {
   private let fetchUseCase: FetchRemindersUseCaseProtocol
   private let addUseCase: AddReminderUseCaseProtocol
 
@@ -197,7 +157,7 @@ class ReminderViewModel: ObservableObject {
 
 ```swift
 @MainActor
-class ReminderViewModel: ObservableObject {
+final class ReminderViewModel: ObservableObject {
   // Hard-coded dependency - cannot test
   private let useCase = FetchRemindersUseCase()
 
@@ -215,15 +175,14 @@ class ReminderViewModel: ObservableObject {
 **Rules:**
 
 - All properties are automatically observed
-- Use `@ObservationIgnored` for properties that should not trigger updates
-- Dependencies should always be `@ObservationIgnored`
+- Use `@ObservationIgnored` for `var` properties that should not trigger updates
 
 **✅ Good:**
 
 ```swift
 @MainActor
 @Observable
-class ProjectNameViewModel {
+final class ProjectNameViewModel {
   // UI-bound properties (automatically observed)
   var visibleItems: [Item] = []
   var isLoading = false
@@ -236,8 +195,7 @@ class ProjectNameViewModel {
   @ObservationIgnored
   private var cache: [String: Data] = [:]
 
-  // Dependencies (never observed)
-  @ObservationIgnored
+  // Dependencies (a `let` is never observed)
   private let useCase: SomeUseCaseProtocol
 }
 ```
@@ -254,7 +212,7 @@ class ProjectNameViewModel {
 
 ```swift
 @MainActor
-class ProjectNameViewModel: ObservableObject {
+final class ProjectNameViewModel: ObservableObject {
   // UI-bound properties
   @Published var visibleItems: [Item] = []
   @Published var isLoading = false
@@ -270,7 +228,7 @@ class ProjectNameViewModel: ObservableObject {
 
 ```swift
 @MainActor
-class ProjectNameViewModel: ObservableObject {
+final class ProjectNameViewModel: ObservableObject {
   @Published var items: [Item] = []
   @Published private var cache: [String: Data] = [:]  // Cache doesn't need UI updates
   @Published private var lastFetchDate: Date?         // Internal tracking
@@ -291,7 +249,7 @@ class ProjectNameViewModel: ObservableObject {
 
 ```swift
 @MainActor
-class AddReminderViewModel: ObservableObject {
+final class AddReminderViewModel: ObservableObject {
   @Published var title = ""
   @Published var errorMessage: String?
 
@@ -312,7 +270,7 @@ class AddReminderViewModel: ObservableObject {
 
 ```swift
 @MainActor
-class AddReminderViewModel: ObservableObject {
+final class AddReminderViewModel: ObservableObject {
   @Published var title = ""
 
   func save() async {
@@ -341,7 +299,7 @@ class AddReminderViewModel: ObservableObject {
 
 ```swift
 @MainActor
-class MassiveViewModel: ObservableObject {
+final class MassiveViewModel: ObservableObject {
   // 1000+ lines of mixed responsibilities
   // Handles list, detail, editing, settings...
 }
@@ -351,13 +309,13 @@ class MassiveViewModel: ObservableObject {
 
 ```swift
 @MainActor
-class ItemListViewModel: ObservableObject { }
+final class ItemListViewModel: ObservableObject { }
 
 @MainActor
-class ItemDetailViewModel: ObservableObject { }
+final class ItemDetailViewModel: ObservableObject { }
 
 @MainActor
-class ItemEditorViewModel: ObservableObject { }
+final class ItemEditorViewModel: ObservableObject { }
 ```
 
 ---
@@ -370,7 +328,7 @@ class ItemEditorViewModel: ObservableObject { }
 
 ```swift
 @MainActor
-class OrderViewModel: ObservableObject {
+final class OrderViewModel: ObservableObject {
   func calculateTotal() -> Decimal {
     // Business rule: 10% discount for orders over $100
     let subtotal = items.reduce(0) { $0 + $1.price }
@@ -386,7 +344,7 @@ class OrderViewModel: ObservableObject {
 
 ```swift
 // In UseCase
-class CalculateOrderTotalUseCase {
+final class CalculateOrderTotalUseCase {
   func execute(items: [OrderItem]) -> Decimal {
     let subtotal = items.reduce(0) { $0 + $1.price }
     if subtotal > 100 {
@@ -398,7 +356,7 @@ class CalculateOrderTotalUseCase {
 
 // In ViewModel
 @MainActor
-class OrderViewModel: ObservableObject {
+final class OrderViewModel: ObservableObject {
   private let calculateTotalUseCase: CalculateOrderTotalUseCaseProtocol
 
   var total: Decimal {

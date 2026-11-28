@@ -23,7 +23,7 @@ Measured on a deliberately malformed file, `swift-format` reported 15 findings a
 
 Not adopted across Labee projects yet — no project ships a `.swiftlint.yml` today. If the one you are working in has a config, run `swiftlint lint` alongside the formatter; if it does not, skip it rather than running with defaults.
 
-Disable `identifier_name` when adding a config. Labee names by shape, not by length — `is`/`has` prefixes on booleans, `did`/`will` on handlers, noun phrases for types — and SwiftLint's default rejects any identifier outside 3-40 characters as an error, which fails names `naming.md` allows. Everything `identifier_name` would catch is already covered there, by rules that actually match the standard.
+Disable `identifier_name` when adding a config. Labee names by shape, not by length, and SwiftLint's default warns on identifiers shorter than 3 or longer than 40 characters and errors below 2 or above 60 (only `id` is excluded), which flags names `naming.md` allows. The naming rules are held by `naming.md` and regula's norms, which match the standard.
 
 ```yaml
 # .swiftlint.yml
@@ -49,7 +49,7 @@ Safety and correctness — force unwraps, error handling, concurrency — are no
 **✅ Good:**
 
 ```swift
-class ProjectNameService {
+final class ProjectNameService {
   var name: String
   var items: [Item] = []
 
@@ -58,7 +58,7 @@ class ProjectNameService {
   }
 
   func greet() {
-    print(name)  // No self needed
+    display(name)  // No self needed
   }
 
   func loadAsync() {
@@ -72,11 +72,11 @@ class ProjectNameService {
 **❌ Bad:**
 
 ```swift
-class ProjectNameService {
+final class ProjectNameService {
   var name: String
 
   func greet() {
-    print(self.name)  // Unnecessary self
+    display(self.name)  // Unnecessary self
   }
 
   func process() {
@@ -84,34 +84,6 @@ class ProjectNameService {
     self.save()       // Unnecessary self
   }
 }
-```
-
----
-
-## Type inference
-
-`swift-format` does not check this either — a redundant `: Bool = true` passes the tool cleanly.
-
-**Rules:**
-
-- Prefer type inference when the type is obvious
-- Specify types when it improves clarity or is required
-
-**✅ Good:**
-
-```swift
-let name = "John"                           // Obviously String
-let count = 42                              // Obviously Int
-let items: [ReminderModel] = []             // Empty collection needs type
-let result: Result<Data, Error> = .success(data)  // Complex type
-```
-
-**❌ Bad:**
-
-```swift
-let name: String = "John"     // Redundant type annotation
-let count: Int = 42           // Redundant type annotation
-let items = []                // Type cannot be inferred
 ```
 
 ---

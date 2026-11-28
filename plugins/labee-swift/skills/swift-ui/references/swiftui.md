@@ -24,8 +24,9 @@ Use `@Observable` for new code. It provides better performance through granular 
 **✅ Good (@Observable):**
 
 ```swift
+@MainActor
 @Observable
-class ContentViewModel {
+final class ContentViewModel {
   var items: [Item] = []
   var isLoading = false
 }
@@ -39,7 +40,8 @@ struct ContentView: View {
 **Legacy (ObservableObject):**
 
 ```swift
-class ContentViewModel: ObservableObject {
+@MainActor
+final class ContentViewModel: ObservableObject {
   @Published var items: [Item] = []
   @Published var isLoading = false
 }
@@ -180,7 +182,7 @@ struct ProjectNameView: View {
   }
 
   // 7. Methods
-  private func handleSelection(_ item: Item) {
+  private func didSelect(_ item: Item) {
     selectedItem = item
   }
 }
@@ -391,7 +393,6 @@ Button("Submit") {
 
 **Rules:**
 
-- Provide previews for all Views
 - Include multiple preview configurations when useful
 - Use mock data for previews
 
@@ -429,11 +430,11 @@ Text("Hello")
   .font(.headline)
   .foregroundStyle(.primary)
   .padding()
-  .background(.secondarySystemBackground)
+  .background(.quaternary)
   .clipShape(RoundedRectangle(cornerRadius: 8))
 ```
 
-> **Note:** Use `clipShape(RoundedRectangle(cornerRadius:))` instead of the deprecated `cornerRadius(_:)`.
+> **Note:** Use `clipShape(RoundedRectangle(cornerRadius:))` instead of the deprecated `cornerRadius(_:)`. `.quaternary` is a `ShapeStyle` that works on macOS and iOS; `secondarySystemBackground` is a UIKit color (`Color(.secondarySystemBackground)`, iOS only).
 
 **Custom modifier example:**
 
@@ -442,7 +443,7 @@ struct CardModifier: ViewModifier {
   func body(content: Content) -> some View {
     content
       .padding()
-      .background(.secondarySystemBackground)
+      .background(.quaternary)
       .clipShape(RoundedRectangle(cornerRadius: 8))
       .shadow(radius: 2)
   }
@@ -466,7 +467,6 @@ Text("Content")
 **Rules:**
 
 - Use `String(localized:defaultValue:)` for all user-facing text
-- See [Localization keys](../../swift-core/references/naming.md#localization-keys) for key naming format
 
 ---
 

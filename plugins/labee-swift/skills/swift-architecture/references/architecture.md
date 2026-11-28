@@ -82,12 +82,11 @@ struct ReminderListView: View {
 ```swift
 @MainActor
 @Observable
-class ReminderListViewModel {
+final class ReminderListViewModel {
   var reminders: [ReminderModel] = []
   var isLoading = false
   var errorMessage: String?
 
-  @ObservationIgnored
   private let fetchRemindersUseCase: FetchRemindersUseCaseProtocol
 
   init(fetchRemindersUseCase: FetchRemindersUseCaseProtocol = FetchRemindersUseCase()) {
@@ -157,7 +156,7 @@ protocol AddReminderUseCaseProtocol {
   ) async throws -> ReminderModel
 }
 
-class AddReminderUseCase: AddReminderUseCaseProtocol {
+final class AddReminderUseCase: AddReminderUseCaseProtocol {
   private let repository: ReminderRepositoryProtocol
 
   init(repository: ReminderRepositoryProtocol = ReminderRepository()) {
@@ -221,15 +220,15 @@ protocol ReminderRepositoryProtocol {
   var isAuthorized: Bool { get }
 }
 
-class ReminderRepository: ReminderRepositoryProtocol {
+final class ReminderRepository: ReminderRepositoryProtocol {
   private let eventStore: EKEventStore
-
-  init(eventStore: EKEventStore = EKEventStore()) {
-    self.eventStore = eventStore
-  }
 
   var isAuthorized: Bool {
     EKEventStore.authorizationStatus(for: .reminder) == .fullAccess
+  }
+
+  init(eventStore: EKEventStore = EKEventStore()) {
+    self.eventStore = eventStore
   }
 
   func fetchAll() async throws -> [ReminderModel] {
@@ -321,7 +320,8 @@ struct ItemRow: View {
 **Initializer injection with protocol types:**
 
 ```swift
-class SettingsViewModel: ObservableObject {
+@MainActor
+final class SettingsViewModel: ObservableObject {
   private let feedbackRepository: FeedbackRepositoryProtocol
 
   init(feedbackRepository: FeedbackRepositoryProtocol = FeedbackRepository.shared) {
@@ -333,7 +333,7 @@ class SettingsViewModel: ObservableObject {
 **System API abstraction (see [Mock patterns](../../swift-testing/references/mock-patterns.md)):**
 
 ```swift
-class CacheManager {
+final class CacheManager {
   private let dateGenerator: () -> Date
 
   init(dateGenerator: @escaping () -> Date = Date.init) {
@@ -433,7 +433,7 @@ Button("Submit") {
 
 ```swift
 @MainActor
-class ReminderViewModel: ObservableObject {
+final class ReminderViewModel: ObservableObject {
   func validate() -> Bool {
     // Business rules in ViewModel
     return title.count >= 3 && title.count <= 100
@@ -444,7 +444,7 @@ class ReminderViewModel: ObservableObject {
 **✅ Good:**
 
 ```swift
-class AddReminderUseCase {
+final class AddReminderUseCase {
   func execute(title: String) throws {
     try ReminderValidator.validateTitle(title)
     // ...
@@ -459,7 +459,7 @@ class AddReminderUseCase {
 **❌ Bad:**
 
 ```swift
-class ReminderRepository {
+final class ReminderRepository {
   func fetchAndFormat() -> String {
     let reminders = fetchReminders()
     return reminders.map { "• \($0.title)" }.joined(separator: "\n")
@@ -471,13 +471,13 @@ class ReminderRepository {
 
 ```swift
 // Repository returns raw data
-class ReminderRepository {
+final class ReminderRepository {
   func fetchReminders() -> [ReminderModel] { }
 }
 
 // ViewModel handles formatting
 @MainActor
-class ReminderViewModel {
+final class ReminderViewModel {
   var formattedList: String {
     reminders.map { "• \($0.title)" }.joined(separator: "\n")
   }

@@ -123,16 +123,6 @@ bun ${CLAUDE_SKILL_DIR}/scripts/verify.ts
 > - {file}: {key}: {reason}
 > Suggested action: {action}
 
-## Key Naming Convention
-
-Use hierarchical dot-notation:
-
-```
-settings.general.title
-reminder.detail.notes
-error.network.message
-```
-
 ## Swift Usage
 
 ```swift
