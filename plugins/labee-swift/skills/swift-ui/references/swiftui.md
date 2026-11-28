@@ -198,6 +198,7 @@ struct ProjectNameView: View {
   1. `@Environment` properties
   2. `@State` properties
   3. `@Binding`, `@Bindable`, `@StateObject`, `@ObservedObject` properties
+- Place regular properties (`let`, `var`) after the property-wrapped ones
 
 **✅ Good (@Observable pattern):**
 

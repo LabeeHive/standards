@@ -13,6 +13,7 @@ This document defines patterns for creating and using mocks in tests. Proper moc
 ### Forbidden in tests
 
 - `EKEventStore` direct instantiation
+- Real singletons and file writes beyond what regula reports (it reports `.shared`, `UserDefaults.standard`, `NotificationCenter.default` and `FileManager.default`): hand the test a stand-in; a temporary directory is allowed
 - Real network communication
 - Database operations
 
@@ -381,6 +382,7 @@ final class MockEventKitRepository: EventKitRepositoryProtocol {
 Before running tests, verify:
 
 - [ ] All dependencies are mocked
+- [ ] No real singleton or file write that regula does not report is reached
 - [ ] No network communication
 - [ ] No database operations
 - [ ] No system settings changes

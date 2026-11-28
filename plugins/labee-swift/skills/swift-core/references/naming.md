@@ -64,6 +64,11 @@ var IsLoading = false        // UpperCamelCase
 
 ---
 
+## Event handlers
+
+Name an event handler `did…` or `will…` followed by the action, such as `didTapSaveButton`; regula's `event-handler-prefix` reports `handle…` and `on…`.
+
+---
 
 ## UseCases
 
