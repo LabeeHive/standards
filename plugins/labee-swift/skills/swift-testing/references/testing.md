@@ -44,7 +44,7 @@ struct ReminderUseCaseTests {
 
     // Assert
     #expect(result.title == "Test")
-    #expect(mockRepository.createCalled)
+    #expect(mockRepository.createParameters.count == 1)
   }
 }
 ```
@@ -60,7 +60,7 @@ Use `#expect` for all assertions:
 ```swift
 #expect(result == expected)
 #expect(items.isEmpty)
-#expect(mockRepository.createCalled)
+#expect(mockRepository.createParameters.count == 1)
 #expect(count > 0)
 ```
 
@@ -118,7 +118,7 @@ let user = try #require(result.user)
 
   // Assert
   #expect(result.title == expectedTitle)
-  #expect(mockRepository.createCalled)
+  #expect(mockRepository.createParameters.count == 1)
 }
 ```
 
@@ -140,7 +140,7 @@ let user = try #require(result.user)
   _ = try await sut.execute(title: "Test", notes: nil, dueDate: nil, listID: nil)
 
   // Assert
-  #expect(mockRepository.createCalled)
+  #expect(mockRepository.createParameters.count == 1)
 }
 
 @Test func addReminder_WithValidTitle_ReturnsCreatedReminder() async throws {
@@ -165,11 +165,11 @@ let user = try #require(result.user)
   let result = try await sut.execute(title: "Test", notes: nil, dueDate: nil, listID: nil)
 
   // Assert
-  #expect(mockRepository.createCalled)
+  #expect(mockRepository.createParameters.count == 1)
   #expect(result != nil)
   #expect(result.title == "Test")
-  #expect(mockValidator.validateCalled)
-  #expect(logger.logCalled)
+  #expect(mockValidator.validateCallCount == 1)
+  #expect(logger.logCallCount == 1)
 }
 ```
 

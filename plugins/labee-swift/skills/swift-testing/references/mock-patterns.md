@@ -35,11 +35,9 @@ This document defines patterns for creating and using mocks in tests. Proper moc
 final class MockReminderRepository: ReminderRepositoryProtocol {
   // MARK: - Call tracking
 
-  var fetchAllCalled = false
-  var createCalled = false
-  var createdTitle: String?
-  var deleteCalled = false
-  var deleteID: String?
+  private(set) var fetchAllCallCount = 0
+  private(set) var createParameters: [String] = []
+  private(set) var deleteParameters: [String] = []
 
   // MARK: - Return value control
 
@@ -54,7 +52,7 @@ final class MockReminderRepository: ReminderRepositoryProtocol {
   // MARK: - Protocol implementation
 
   func fetchAll() async throws -> [ReminderModel] {
-    fetchAllCalled = true
+    fetchAllCallCount += 1
 
     if shouldThrowError {
       throw errorToThrow
@@ -69,8 +67,7 @@ final class MockReminderRepository: ReminderRepositoryProtocol {
     dueDate: Date?,
     listID: String?
   ) async throws -> ReminderModel {
-    createCalled = true
-    createdTitle = title
+    createParameters.append(title)
 
     if shouldThrowError {
       throw errorToThrow
@@ -80,8 +77,7 @@ final class MockReminderRepository: ReminderRepositoryProtocol {
   }
 
   func delete(_ reminderID: String) async throws {
-    deleteCalled = true
-    deleteID = reminderID
+    deleteParameters.append(reminderID)
 
     if shouldThrowError {
       throw errorToThrow
@@ -96,31 +92,38 @@ final class MockReminderRepository: ReminderRepositoryProtocol {
 
 **Rules:**
 
-- Add a boolean `xxxCalled` property for each method
-- Add a `xxxParameters` property, or one property per argument the tests check, to capture arguments
+- Record every call, not whether a call happened: a Boolean cannot tell one call from two, so a duplicated call passes unnoticed
+- When the tests check arguments, append them to a `private(set) var xxxParameters: [...]` array on each call; its `count` is the call count
+- When no argument is checked, keep a `private(set) var xxxCallCount = 0` and increment it on each call
+- Assert the exact count: `== 1`, `== 0` or `.isEmpty`, never `> 0`
+- Do not add tracking that no test reads
 
 **Example:**
 
 ```swift
 final class MockFeedbackRepository: FeedbackRepositoryProtocol {
   // Call tracking
-  var submitCalled = false
-  var submitParameters: (feedback: String, email: String?)?
+  private(set) var submitParameters: [(feedback: String, email: String?)] = []
+  private(set) var discardDraftCallCount = 0
 
   func submit(feedback: String, email: String?) async throws {
-    submitCalled = true
-    submitParameters = (feedback, email)
+    submitParameters.append((feedback, email))
+  }
+
+  func discardDraft() {
+    discardDraftCallCount += 1
   }
 }
 
 // In test
-@Test func submitFeedback_WithFeedback_CallsRepository() async {
+@Test func submitFeedback_WithFeedback_CallsRepositoryOnce() async {
   // Act
   await viewModel.submitFeedback()
 
   // Assert
-  #expect(mockRepository.submitCalled)
-  #expect(mockRepository.submitParameters?.feedback == "Test feedback")
+  #expect(mockRepository.submitParameters.count == 1)
+  #expect(mockRepository.submitParameters.first?.feedback == "Test feedback")
+  #expect(mockRepository.discardDraftCallCount == 0)
 }
 ```
 
@@ -278,8 +281,7 @@ struct AddReminderUseCaseTests {
     )
 
     // Assert
-    #expect(mockRepository.createCalled)
-    #expect(mockRepository.createdTitle == "Test")
+    #expect(mockRepository.createParameters == ["Test"])
   }
 }
 ```
@@ -300,11 +302,9 @@ final class MockReminderRepository: ReminderRepositoryProtocol {
   // ... properties ...
 
   func reset() {
-    fetchAllCalled = false
-    createCalled = false
-    createdTitle = nil
-    deleteCalled = false
-    deleteID = nil
+    fetchAllCallCount = 0
+    createParameters = []
+    deleteParameters = []
     remindersToReturn = []
     reminderToReturn = nil
     shouldThrowError = false
@@ -343,9 +343,8 @@ enum TestError: Error {
 ```swift
 final class MockEventKitRepository: EventKitRepositoryProtocol {
   // Call tracking
-  var fetchRemindersCalled = false
-  var createReminderCalled = false
-  var requestAccessCalled = false
+  private(set) var fetchRemindersCallCount = 0
+  private(set) var requestAccessCallCount = 0
 
   // Return value control
   var remindersToReturn: [ReminderModel] = []
@@ -361,7 +360,7 @@ final class MockEventKitRepository: EventKitRepositoryProtocol {
   }
 
   func fetchReminders() async throws -> [ReminderModel] {
-    fetchRemindersCalled = true
+    fetchRemindersCallCount += 1
 
     if shouldThrowError {
       throw errorToThrow
@@ -371,7 +370,7 @@ final class MockEventKitRepository: EventKitRepositoryProtocol {
   }
 
   func requestAccess() async -> Bool {
-    requestAccessCalled = true
+    requestAccessCallCount += 1
     return isAuthorizedToReturn
   }
 }
