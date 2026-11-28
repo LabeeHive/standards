@@ -400,6 +400,13 @@ let cache = CacheManager()  // a test compiles and reads the real clock
 
 ---
 
+## Isolation
+
+- Make isolation true in the types rather than asserting it: do not silence the compiler with `MainActor.assumeIsolated`, `nonisolated(unsafe)` or `@preconcurrency` (regula's `no-unchecked-sendable` covers `@unchecked Sendable`); an exception that cannot be avoided carries its reason in the commit that introduces it
+- A callback that arrives on a dispatch queue or from C hops with `Task { @MainActor in }`, and the main-actor object that receives it ignores a hop that lands after it stopped, by checking it still holds the event source
+
+---
+
 ## Data flow
 
 ```
