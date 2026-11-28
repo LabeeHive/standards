@@ -179,7 +179,7 @@ final class MCPToolHandlers: Sendable {
 }
 ```
 
-Handlers are stored in the spec as `@Sendable` closures and may run concurrently — keep `MCPToolHandlers` `Sendable` (immutable dependencies, or lock-guarded state). This requires `StoreProtocol` itself to be `Sendable`; if an existing store protocol isn't, either add `Sendable` to the protocol, isolate the store behind an actor, or fall back to `@unchecked Sendable` with lock-guarded state and a comment justifying it.
+Handlers are stored in the spec as `@Sendable` closures and may run concurrently — keep `MCPToolHandlers` `Sendable` (immutable dependencies, or lock-guarded state). This requires `StoreProtocol` itself to be `Sendable`; if an existing store protocol isn't, either add `Sendable` to the protocol or isolate the store behind an actor; regula's `no-unchecked-sendable` reports an `@unchecked Sendable`.
 
 ### Step 5: Build the spec
 

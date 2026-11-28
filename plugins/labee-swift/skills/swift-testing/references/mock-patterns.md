@@ -12,10 +12,8 @@ This document defines patterns for creating and using mocks in tests. Proper moc
 
 ### Forbidden in tests
 
-- `ReminderService.shared` or any real singleton
 - `EKEventStore` direct instantiation
 - Real network communication
-- File system modifications
 - Database operations
 
 ---
@@ -383,8 +381,6 @@ final class MockEventKitRepository: EventKitRepositoryProtocol {
 Before running tests, verify:
 
 - [ ] All dependencies are mocked
-- [ ] No real singletons are used
-- [ ] No file system modifications
 - [ ] No network communication
 - [ ] No database operations
 - [ ] No system settings changes

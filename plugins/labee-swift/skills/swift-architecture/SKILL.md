@@ -8,7 +8,7 @@ when_to_use: Triggers on "architecture", "MVVM", "ViewModel", "アーキテク�
 
 Labee's app architecture: View → ViewModel → UseCase → Repository, with dependencies injected through protocols. The layer rules and their anti-patterns live in the reference files — read the relevant one before designing or reviewing structure.
 
-Rules a tool can check (`@MainActor` on observed classes, `#Preview` presence, import restrictions) are checked by regula with the baseline in swift-core's `references/regula.md`. Every project places a `regula.toml` at its root; read a norm's rule with `regula explain <norm>`.
+Rules a tool can check (`@MainActor` on observed classes, `#Preview` presence) are checked by regula with the baseline in swift-core's `references/regula.md`. Every project places a `regula.toml` at its root; read a norm's rule with `regula explain <norm>`.
 
 Layer boundaries are the part that gets violated. A View reaching a Repository directly, or business logic sitting in a ViewModel, is a violation even when the code works.
 

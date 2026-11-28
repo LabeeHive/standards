@@ -64,31 +64,6 @@ var IsLoading = false        // UpperCamelCase
 
 ---
 
-## Event handlers
-
-**Rules:**
-
-- Use `did` or `will` prefix
-- Follow with action verb
-
-**✅ Good:**
-
-```swift
-func didTapSaveButton() { }
-func didSelectRow(at indexPath: IndexPath) { }
-func willAppear() { }
-func didFinishLoading() { }
-```
-
-**❌ Bad:**
-
-```swift
-func handleSaveButtonTap() { }   // handle prefix
-func onRowSelected() { }         // on prefix
-func saveButtonPressed() { }     // No did/will prefix
-```
-
----
 
 ## UseCases
 

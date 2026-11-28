@@ -12,7 +12,6 @@ This document defines conventions for ViewModels in SwiftUI applications. ViewMo
 
 **Rules:**
 
-- A ViewModel holds UI state, so it is `@MainActor`: changing that state from outside the main actor races with the views reading it (regula: `observable-main-actor`, which checks `@Observable` and `ObservableObject` classes)
 - Use `@Observable` macro (recommended) or conform to `ObservableObject` (legacy)
 - Inject dependencies through the initializer
 - Keep UI-bound properties minimal

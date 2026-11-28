@@ -179,8 +179,6 @@ let user = try #require(result.user)
 
 **Rules:**
 
-- A type that contains `@Test` functions is a suite; `@Suite` is not required to group tests
-- Add `@Suite("…")` only to give the suite a display name, or traits such as `.serialized`
 - Nest suite types for hierarchical organization
 
 **Example:**

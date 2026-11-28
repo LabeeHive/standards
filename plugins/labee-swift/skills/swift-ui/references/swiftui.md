@@ -194,14 +194,10 @@ struct ProjectNameView: View {
 
 **Rules:**
 
-- Follow this order for properties:
+- Order the property-wrapped properties among themselves:
   1. `@Environment` properties
   2. `@State` properties
   3. `@Binding`, `@Bindable`, `@StateObject`, `@ObservedObject` properties
-  4. Regular properties (`let`, `var`)
-  5. `body`
-  6. `@ViewBuilder` subviews
-  7. Methods
 
 **✅ Good (@Observable pattern):**
 
@@ -240,10 +236,10 @@ struct ContentView: View {
 
 ```swift
 struct ContentView: View {
-  let title: String                              // Regular property before State
   @StateObject private var viewModel = VM()      // Before State
   @State private var text = ""
   @Environment(\.dismiss) private var dismiss    // Environment after State
+  let title: String
 
   var body: some View { }
 }
