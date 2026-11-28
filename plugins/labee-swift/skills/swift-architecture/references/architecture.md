@@ -272,7 +272,7 @@ final class ReminderRepository: ReminderRepositoryProtocol {
 - Build the production implementations in one composition (the app's entry or a `Live` namespace beside the type) and hand them in from there
 - Keep test defaults in a test factory, not in the production initializer
 - A type that only ever builds itself through its own `shared` is its own composition and builds the real values there
-- An identity that only has to be distinct within the process is a generation counter or an `ObjectIdentifier`, not a fresh `UUID`; a `UUID` that must be unique across processes or persists comes from an injected generator
+- An identity that only has to be distinct within the process is a generation counter or an `ObjectIdentifier`, not a fresh `UUID` (an `ObjectIdentifier` only while its object is alive for every comparison: a released object's identifier can be reused, so a result that can arrive after release is matched by a generation counter); a `UUID` that must be unique across processes or persists comes from an injected generator
 
 ### Injection patterns by layer
 
