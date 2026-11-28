@@ -404,6 +404,9 @@ let cache = CacheManager()  // a test compiles and reads the real clock
 
 - Make isolation true in the types rather than asserting it: do not silence the compiler with `MainActor.assumeIsolated`, `nonisolated(unsafe)` or `@preconcurrency` (regula's `no-unchecked-sendable` covers `@unchecked Sendable`); an exception that cannot be avoided carries its reason in the commit that introduces it
 - A callback that arrives on a dispatch queue or from C hops with `Task { @MainActor in }`, and the main-actor object that receives it ignores a hop that lands after it stopped, by checking it still holds the event source
+- Split by what a type holds: a decision that takes only inputs and returns outputs is a value type with no injected protocols (a Policy); a type that composes injected `...UseCaseProtocol` dependencies is a UseCase; a type that owns mutable state is a `@MainActor final class` coordinator
+- In a module whose default isolation is `MainActor` (`SWIFT_DEFAULT_ACTOR_ISOLATION`), a value type that touches no UI declares `nonisolated` on the type itself, not on its members, and repeats it on an extension in another file; a UseCase whose dependencies are all such types is `nonisolated` together with its `...UseCaseProtocol`, and the protocol is `Sendable` when every conformer, test doubles included, is
+- A Policy or UseCase that reads a main-actor class stays on the main actor rather than being forced `nonisolated`
 
 ---
 
