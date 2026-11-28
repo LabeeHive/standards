@@ -50,7 +50,11 @@ View → ViewModel → UseCase → Repository
 
 ```swift
 struct ReminderListView: View {
-  @State private var viewModel = ReminderListViewModel()  // Use @State with @Observable
+  @State private var viewModel: ReminderListViewModel  // Use @State with @Observable
+
+  init(viewModel: ReminderListViewModel) {
+    _viewModel = State(initialValue: viewModel)
+  }
 
   var body: some View {
     List(viewModel.reminders) { reminder in
@@ -89,7 +93,7 @@ final class ReminderListViewModel {
 
   private let fetchRemindersUseCase: FetchRemindersUseCaseProtocol
 
-  init(fetchRemindersUseCase: FetchRemindersUseCaseProtocol = FetchRemindersUseCase()) {
+  init(fetchRemindersUseCase: FetchRemindersUseCaseProtocol) {
     self.fetchRemindersUseCase = fetchRemindersUseCase
   }
 
@@ -159,7 +163,7 @@ protocol AddReminderUseCaseProtocol {
 final class AddReminderUseCase: AddReminderUseCaseProtocol {
   private let repository: ReminderRepositoryProtocol
 
-  init(repository: ReminderRepositoryProtocol = ReminderRepository()) {
+  init(repository: ReminderRepositoryProtocol) {
     self.repository = repository
   }
 
@@ -227,7 +231,7 @@ final class ReminderRepository: ReminderRepositoryProtocol {
     EKEventStore.authorizationStatus(for: .reminder) == .fullAccess
   }
 
-  init(eventStore: EKEventStore = EKEventStore()) {
+  init(eventStore: EKEventStore) {
     self.eventStore = eventStore
   }
 
@@ -264,7 +268,11 @@ final class ReminderRepository: ReminderRepositoryProtocol {
 
 - All dependencies are injected through initializers
 - Use protocol types for dependencies
-- Provide default values for production implementations
+- Take every dependency as a required argument, with no default value: a default lets a test that leaves the argument out reach the real implementation without noticing
+- Build the production implementations in one composition (the app's entry or a `Live` namespace beside the type) and hand them in from there
+- Keep test defaults in a test factory, not in the production initializer
+- A type that only ever builds itself through its own `shared` is its own composition and builds the real values there
+- An identity that only has to be distinct within the process is a generation counter or an `ObjectIdentifier`, not a fresh `UUID`; a `UUID` that must be unique across processes or persists comes from an injected generator
 
 ### Injection patterns by layer
 
@@ -288,12 +296,24 @@ Different layers use different injection patterns:
 
 ### View layer injection
 
-**For owned state (View creates the instance):**
+**For owned state (View creates the instance, only when it has no dependencies):**
 
 ```swift
 struct ContentView: View {
   @State private var viewModel = ContentViewModel()
   // ...
+}
+```
+
+**For owned state with dependencies (the composition builds it, the View keeps it):**
+
+```swift
+struct ReminderListView: View {
+  @State private var viewModel: ReminderListViewModel
+
+  init(viewModel: ReminderListViewModel) {
+    _viewModel = State(initialValue: viewModel)
+  }
 }
 ```
 
@@ -324,7 +344,7 @@ struct ItemRow: View {
 final class SettingsViewModel: ObservableObject {
   private let feedbackRepository: FeedbackRepositoryProtocol
 
-  init(feedbackRepository: FeedbackRepositoryProtocol = FeedbackRepository.shared) {
+  init(feedbackRepository: FeedbackRepositoryProtocol) {
     self.feedbackRepository = feedbackRepository
   }
 }
@@ -336,10 +356,46 @@ final class SettingsViewModel: ObservableObject {
 final class CacheManager {
   private let dateGenerator: () -> Date
 
-  init(dateGenerator: @escaping () -> Date = Date.init) {
+  init(dateGenerator: @escaping () -> Date) {
     self.dateGenerator = dateGenerator
   }
 }
+```
+
+**Composition (production implementations built in one place):**
+
+```swift
+@MainActor
+enum AppComposition {
+  static func makeSettingsViewModel() -> SettingsViewModel {
+    SettingsViewModel(feedbackRepository: FeedbackRepository.shared)
+  }
+
+  static func makeCacheManager() -> CacheManager {
+    CacheManager(dateGenerator: Date.init)
+  }
+}
+```
+
+**Test factory (test defaults kept beside the tests):**
+
+```swift
+@MainActor
+enum CacheManagerTestFactory {
+  static func make(now: Date = Date(timeIntervalSince1970: 0)) -> CacheManager {
+    CacheManager(dateGenerator: { now })
+  }
+}
+```
+
+**❌ Bad: a production default reaches the real system from a test that leaves it out:**
+
+```swift
+final class CacheManager {
+  init(dateGenerator: @escaping () -> Date = Date.init) {}
+}
+
+let cache = CacheManager()  // a test compiles and reads the real clock
 ```
 
 ---

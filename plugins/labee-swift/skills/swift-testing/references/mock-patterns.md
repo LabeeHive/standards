@@ -388,12 +388,13 @@ Before running tests, verify:
 - [ ] No network communication
 - [ ] No database operations
 - [ ] No system settings changes
+- [ ] No production initializer gives a dependency a default value, so a test that leaves one out fails to compile rather than reaching the real one
 
 ---
 
 ## System dependency abstraction
 
-Abstract system APIs (Timer, Task.sleep-based delay, Date, UUID, etc.) to make code testable without real delays or non-deterministic values.
+Abstract system APIs (Timer, Task.sleep-based delay, Date, UUID, the app's or the keyboard's state, a notification centre, etc.) to make code testable without real delays or non-deterministic values. The production type takes each one as a required argument with no default; the real one is built in the composition and the test one in a test factory, so a test cannot reach the real API by leaving the argument out. An identity that only has to be distinct within the process is a generation counter or an `ObjectIdentifier` rather than a `UUID`, and needs no injection.
 
 ### Timer abstraction
 
@@ -461,7 +462,7 @@ final class MockTimerProvider: TimerProviderProtocol {
 final class MouseTracker {
   private let timerProvider: TimerProviderProtocol
 
-  init(timerProvider: TimerProviderProtocol = DefaultTimerProvider()) {
+  init(timerProvider: TimerProviderProtocol) {
     self.timerProvider = timerProvider
   }
 }
@@ -605,7 +606,7 @@ final class FloatingReminderViewModel {
   private var colorUpdateTask: Task<Void, Never>?
   private(set) var committedColor: Color?
 
-  init(debounceScheduler: DebounceSchedulerProtocol = SystemDebounceScheduler()) {
+  init(debounceScheduler: DebounceSchedulerProtocol) {
     self.debounceScheduler = debounceScheduler
   }
 
@@ -679,7 +680,7 @@ For simple cases, use closure injection instead of protocols:
 final class CacheManager {
   private let dateGenerator: () -> Date
 
-  init(dateGenerator: @escaping () -> Date = Date.init) {
+  init(dateGenerator: @escaping () -> Date) {
     self.dateGenerator = dateGenerator
   }
 
@@ -715,7 +716,7 @@ final class CacheManager {
 final class ItemFactory {
   private let uuidGenerator: () -> UUID
 
-  init(uuidGenerator: @escaping () -> UUID = UUID.init) {
+  init(uuidGenerator: @escaping () -> UUID) {
     self.uuidGenerator = uuidGenerator
   }
 

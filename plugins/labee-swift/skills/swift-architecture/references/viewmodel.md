@@ -37,8 +37,8 @@ final class ProjectNameViewModel {
   // MARK: - Initialization
 
   init(
-    fetchItemsUseCase: FetchItemsUseCaseProtocol = FetchItemsUseCase(),
-    deleteItemUseCase: DeleteItemUseCaseProtocol = DeleteItemUseCase()
+    fetchItemsUseCase: FetchItemsUseCaseProtocol,
+    deleteItemUseCase: DeleteItemUseCaseProtocol
   ) {
     self.fetchItemsUseCase = fetchItemsUseCase
     self.deleteItemUseCase = deleteItemUseCase
@@ -108,8 +108,8 @@ final class ProjectNameViewModel: ObservableObject {
   // MARK: - Initialization
 
   init(
-    fetchItemsUseCase: FetchItemsUseCaseProtocol = FetchItemsUseCase(),
-    deleteItemUseCase: DeleteItemUseCaseProtocol = DeleteItemUseCase()
+    fetchItemsUseCase: FetchItemsUseCaseProtocol,
+    deleteItemUseCase: DeleteItemUseCaseProtocol
   ) {
     self.fetchItemsUseCase = fetchItemsUseCase
     self.deleteItemUseCase = deleteItemUseCase
@@ -132,8 +132,8 @@ final class ProjectNameViewModel: ObservableObject {
 
 - Inject all dependencies through the initializer
 - Use protocol types for dependencies
-- Provide default values for production implementations
-- This enables easy testing with mocks
+- Take every dependency as a required argument, with no default value, and build the production implementations in the composition (see [architecture](architecture.md#dependency-injection))
+- This enables testing with mocks, and a test that leaves a dependency out fails to compile instead of reaching the real one
 
 **✅ Good:**
 
@@ -144,8 +144,8 @@ final class ReminderViewModel: ObservableObject {
   private let addUseCase: AddReminderUseCaseProtocol
 
   init(
-    fetchUseCase: FetchRemindersUseCaseProtocol = FetchRemindersUseCase(),
-    addUseCase: AddReminderUseCaseProtocol = AddReminderUseCase()
+    fetchUseCase: FetchRemindersUseCaseProtocol,
+    addUseCase: AddReminderUseCaseProtocol
   ) {
     self.fetchUseCase = fetchUseCase
     self.addUseCase = addUseCase
