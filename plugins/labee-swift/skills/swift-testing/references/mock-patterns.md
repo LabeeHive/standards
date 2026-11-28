@@ -509,63 +509,76 @@ struct SystemDebounceScheduler: DebounceSchedulerProtocol {
 
 A cancelled Task in a cancel-and-replace debounce still runs its body up to the cancellation check — it does reach `sleep(nanoseconds:)` and must still be counted. And a Task can be cancelled at any point relative to this mock's internal bookkeeping, including *before* its continuation is even registered. Get either of these wrong and a count-gated wait like `fireAll(afterSleepCallCount:)` can hang forever waiting for a call that will never be counted.
 
-```swift
-final class MockDebounceScheduler: DebounceSchedulerProtocol, @unchecked Sendable {
-  private let lock = NSLock()
-  private var nextID = 0
-  private var pendingContinuations: [Int: CheckedContinuation<Void, Error>] = [:]
-  private var cancelledIDs: Set<Int> = []
-  private var countWaiters: [(threshold: Int, continuation: CheckedContinuation<Void, Never>)] = []
+The state lives in a `Mutex` from the Synchronization module (macOS 15, iOS 18 and later), so the mock is `Sendable` for real rather than `@unchecked Sendable`, which regula's `no-unchecked-sendable` reports.
 
-  private(set) var sleepCallCount = 0
-  private(set) var lastNanoseconds: UInt64?
+```swift
+import Synchronization
+
+final class MockDebounceScheduler: DebounceSchedulerProtocol, Sendable {
+  private struct CountWaiter {
+    let threshold: Int
+    let continuation: CheckedContinuation<Void, Never>
+  }
+
+  private struct State {
+    var nextID = 0
+    var pendingContinuations: [Int: CheckedContinuation<Void, Error>] = [:]
+    var cancelledIDs: Set<Int> = []
+    var countWaiters: [CountWaiter] = []
+    var sleepCallCount = 0
+    var lastNanoseconds: UInt64?
+  }
+
+  private let state = Mutex(State())
+
+  var sleepCallCount: Int { state.withLock { $0.sleepCallCount } }
+  var lastNanoseconds: UInt64? { state.withLock { $0.lastNanoseconds } }
 
   func sleep(nanoseconds: UInt64) async throws {
     // Count first, unconditionally — even a Task that is already cancelled
     // still runs its body this far, and threshold waiters below must see it.
-    lock.lock()
-    sleepCallCount += 1
-    lastNanoseconds = nanoseconds
-    let id = nextID
-    nextID += 1
-    let readyWaiters = countWaiters.filter { sleepCallCount >= $0.threshold }
-    countWaiters.removeAll { sleepCallCount >= $0.threshold }
-    lock.unlock()
+    let (id, readyWaiters) = state.withLock { state in
+      state.sleepCallCount += 1
+      state.lastNanoseconds = nanoseconds
+      let id = state.nextID
+      state.nextID += 1
+      let count = state.sleepCallCount
+      let ready = state.countWaiters.filter { count >= $0.threshold }
+      state.countWaiters.removeAll { count >= $0.threshold }
+      return (id, ready)
+    }
     // Resume outside the lock: a continuation's resume can synchronously
     // re-enter this class on another thread.
     for waiter in readyWaiters { waiter.continuation.resume() }
 
     try await withTaskCancellationHandler {
       try await withCheckedThrowingContinuation { continuation in
-        lock.lock()
-        if cancelledIDs.remove(id) != nil {
-          // Cancelled before we got here (see onCancel below) — resolve now.
-          lock.unlock()
-          continuation.resume(throwing: CancellationError())
-        } else {
-          pendingContinuations[id] = continuation
-          lock.unlock()
+        let cancelledEarly = state.withLock { state in
+          if state.cancelledIDs.remove(id) != nil { return true }
+          state.pendingContinuations[id] = continuation
+          return false
         }
+        // Cancelled before we got here (see onCancel below) — resolve now.
+        if cancelledEarly { continuation.resume(throwing: CancellationError()) }
       }
     } onCancel: {
-      lock.lock()
-      let pending = pendingContinuations.removeValue(forKey: id)
-      if pending == nil {
+      let pending = state.withLock { state in
+        let pending = state.pendingContinuations.removeValue(forKey: id)
         // Registration hasn't happened yet — leave a marker for it to see.
-        cancelledIDs.insert(id)
+        if pending == nil { state.cancelledIDs.insert(id) }
+        return pending
       }
-      lock.unlock()
       pending?.resume(throwing: CancellationError())
     }
   }
 
   /// Resolves all pending sleeps, simulating debounce/timer completion.
   func fireAll() {
-    lock.lock()
-    let continuations = pendingContinuations
-    pendingContinuations.removeAll()
-    lock.unlock()
-
+    let continuations = state.withLock { state in
+      let continuations = state.pendingContinuations
+      state.pendingContinuations.removeAll()
+      return continuations
+    }
     for continuation in continuations.values {
       continuation.resume()
     }
@@ -579,14 +592,12 @@ final class MockDebounceScheduler: DebounceSchedulerProtocol, @unchecked Sendabl
   /// thread pool and can hang indefinitely.
   func fireAll(afterSleepCallCount count: Int) async {
     await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-      lock.lock()
-      if sleepCallCount >= count {
-        lock.unlock()
-        continuation.resume()
-      } else {
-        countWaiters.append((threshold: count, continuation: continuation))
-        lock.unlock()
+      let reached = state.withLock { state in
+        if state.sleepCallCount >= count { return true }
+        state.countWaiters.append(CountWaiter(threshold: count, continuation: continuation))
+        return false
       }
+      if reached { continuation.resume() }
     }
     fireAll()
   }
