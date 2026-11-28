@@ -511,7 +511,7 @@ struct SystemDebounceScheduler: DebounceSchedulerProtocol {
 
 A cancelled Task in a cancel-and-replace debounce still runs its body up to the cancellation check — it does reach `sleep(nanoseconds:)` and must still be counted. And a Task can be cancelled at any point relative to this mock's internal bookkeeping, including *before* its continuation is even registered. Get either of these wrong and a count-gated wait like `fireAll(afterSleepCallCount:)` can hang forever waiting for a call that will never be counted.
 
-The state lives in a `Mutex` from the Synchronization module (macOS 15, iOS 18 and later), so the mock is `Sendable` for real rather than `@unchecked Sendable`, which regula's `no-unchecked-sendable` reports.
+The state lives in a `Mutex` from the Synchronization module (macOS 15, iOS 18 and later), so the mock is `Sendable` for real rather than `@unchecked Sendable`, which regula's `no-unchecked-sendable` reports. A project below those versions keeps the same state in an actor instead.
 
 ```swift
 import Synchronization
