@@ -176,7 +176,7 @@ Reach for `Skill("research")` when the question is genuinely deep: conflicting s
 - `Skill("swift-ui")` — SwiftUI views, layout, components (**if Views are added/changed**)
 - `Skill("swift-testing")` — unit tests, mock/stub, AAA pattern (**always**)
 
-**Mechanical checks are the project's tasks, not a reading exercise:** run the format and lint tasks the project declares in `caim.toml` (`caim list`), or `xcrun swift-format` where there is no caim. Bring the lint warnings on the files you changed to zero; report the reason for any warning you leave.
+**Mechanical checks are the project's tasks, not a reading exercise:** run the format and lint tasks the project declares in `caim.toml` (`caim list`), or `xcrun swift-format` where there is no caim. Bring the lint warnings on the files you changed to zero. A warning is fixed in the code; one that a limit from outside the change makes unfixable (an SDK signature, a framework requirement) gets a suppression naming the norm and that limit, and the commit that adds it carries the evidence.
 
 ### Phase 6: Review Gate (PARALLEL)
 
@@ -233,7 +233,7 @@ xcrun simctl list devices available
 
 **If build fails:** Fix errors, run the format and lint tasks, try again.
 **If tests fail:** Fix tests or implementation, run the format and lint tasks, try again.
-**Before Phase 8:** the lint warnings on the files you changed are zero; report the reason for any warning you leave.
+**Before Phase 8:** the lint warnings on the files you changed are zero.
 
 ### Phase 8: Localization
 
