@@ -30,7 +30,7 @@ Classify by effect, not by file extension, and take the first rule that matches.
 
 | # | Condition | Type |
 |---|-----------|------|
-| 1 | Only human-facing explanation changed (README, guides, code comments) | `docs` |
+| 1 | Only human-facing explanation changed (README, guides, documentation comments on a public API) | `docs` |
 | 2 | Only test files changed | `test` |
 | 3 | Only CI config changed | `ci` |
 | 4 | Behavior changes: new capability added | `feat` |
@@ -38,7 +38,7 @@ Classify by effect, not by file extension, and take the first rule that matches.
 | 6 | Behavior-defining content changed, behavior equivalent | `refactor` |
 | 7 | None of the above (dependencies, tooling, build config, repo maintenance) | `chore` |
 
-Markdown is not automatically `docs`. Files that define behavior — `SKILL.md`, agent definitions, prompt templates — are source code, so they take rules 4 through 6. `docs` is only for content whose sole job is informing humans. Reach `chore` only after every rule above has been checked and none matched, and classify a mixed changeset by its dominant intent.
+Markdown is not automatically `docs`. Files that define behavior — `SKILL.md`, agent definitions, prompt templates — are source code, so they take rules 4 through 6. `docs` is only for content whose sole job is informing humans. Removing other code comments is `refactor`: the code is the same, and a comment is not documentation. Reach `chore` only after every rule above has been checked and none matched, and classify a mixed changeset by its dominant intent.
 
 ## Who writes what
 
