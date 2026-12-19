@@ -50,6 +50,7 @@ Co-Authored-By: <trailer required by the harness>
 | Part | Rule |
 |------|------|
 | Subject line | Conventional Commits `<type>: <subject>`, one verb + one object, 50 characters or fewer, type by the first matching rule |
+| Granularity | One logical change that builds and passes its tests on its own; a subject that needs "and" is two commits |
 | Body | One paragraph per logical change; state the *why* whenever the choice was not the obvious one |
 | Verification | Name what was run and what it reported. A run that did not finish is void, not a pass |
 | Finished work | Everything the change needs is done before the commit. A limit from outside the change (an OS or framework limit, information the program cannot obtain) is stated with its evidence in the paragraph it limits |
@@ -173,7 +174,7 @@ SKILL.md carries the contract; each file below is the only place its listed deta
 
 | File | Load When |
 |------|-----------|
-| references/commit-messages.md | Drafting or reviewing a commit message. Only source for: the subject line rules and the type decision table, the subject-vs-body split, body phrasing, worked verification examples, finishing the change before the message and how a limit from outside the change is stated, when the body may be skipped |
+| references/commit-messages.md | Drafting or reviewing a commit message. Only source for: the subject line rules and the type decision table, commit granularity, the subject-vs-body split, body phrasing, worked verification examples, finishing the change before the message and how a limit from outside the change is stated, when the body may be skipped |
 | references/docs-structure.md | Placing a new doc or auditing docs/. Only source for: the full `docs/` layout and what each namespace holds, the two-digit numbering convention and its reserved ranges, the exists-vs-found-vs-still-deciding placement heuristic, the `07_research/` split into `research/` and `references/` and their chronological file numbering, `99_ideas/` graduation/retirement rule, why a plan or roadmap is routed to the tracker instead of a namespace, how to handle progress content found during review, the CLAUDE.md/AGENTS.md structure snippet |
 | references/adr-conventions.md | Filing, reviewing or superseding an ADR, or setting up `06_decisions/`. Only source for: file naming and numbering, append-only and the exactly-two-permitted-edits rule, the Superseded/Withdrawn vocabulary and why answering an open question is neither, the three `Decided:` header forms and the consent-vs-having-been-shown distinction, the required sections and template, why Consequences is separate from Alternatives rejected, the no-tracker-item-ids rule, the pre-filing search procedure, dated-numbers-in-ADR vs no-numbers-in-current-shape-docs |
 | references/task-tracker-integration.md | Wiring a project's CLAUDE.md to its tracker or writing milestone comments. Only source for: the CLAUDE.md tracker-naming phrasing, commit-vs-tracker content routing table, three-part milestone comment shape, the project-designated-tracker-only rule |

@@ -42,6 +42,15 @@ Classify by effect, not by file extension, and take the first rule that matches.
 
 Markdown is not automatically `docs`. Files that define behavior — `SKILL.md`, agent definitions, prompt templates — are source code, so they take rules 4 through 6. `docs` is only for content whose sole job is informing humans. Removing other code comments is `refactor`: the code is the same, and a comment is not documentation. Reach `chore` only after every rule above has been checked and none matched, and classify a mixed changeset by its dominant intent.
 
+## Granularity
+
+A commit is one logical change that builds and passes its tests on its own, so any commit in the history can be checked out, reverted or bisected alone.
+
+- The subject is the test: when it needs "and", a second verb, or a list, the commit holds more than one change and is split
+- Each type of change gets its own commit. A refactor that makes room for a feature is its own `refactor:` commit before the `feat:`
+- A formatting-only or rename-only change is its own commit, so the behaviour change next to it reads without noise
+- A fix found while working on something else is its own commit
+
 ## Who writes what
 
 The subject can be drafted from the staged diff and the recent log alone. The body cannot: why a change was made and what was run live in the session that did the work, so the session that wrote the code writes the change paragraphs and Verification.
@@ -90,6 +99,7 @@ Each line below states what the message should say instead, and what the failure
 SKILL.md's Pre-Commit Check gates section *presence*; this checklist gates the phrasing quality only this file defines. Run it on the drafted message:
 
 - [ ] Subject line follows the Subject line section (no scope unless the repository requires one, type by first matching rule, one verb + one object, ≤ 50 characters)
+- [ ] The commit is one logical change by the Granularity section; a subject that needs "and" was split
 - [ ] Every paragraph whose choice is not obvious carries its *why* (the constraint or the rejected alternative), not a diff narration
 - [ ] Verification names the runs and their verdicts in the tool's words, and says plainly when a run did not complete or was not run
 - [ ] Everything the change needed was done before the commit, and the body describes finished work
