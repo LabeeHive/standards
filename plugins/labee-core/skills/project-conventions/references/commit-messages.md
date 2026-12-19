@@ -81,7 +81,7 @@ Each line below states what the message should say instead, and what the failure
 
 - The subject names the change, not the file it landed in. A subject that only names a file leaves the log unreadable at a glance, which is the one thing the log is for
 - Progress and TODO tracking beyond this commit's own scope goes to the task tracker (see references/task-tracker-integration.md). Git history is immutable, so a status written into it is wrong from the next commit onward
-- A Verification line describes a run the session actually performed. `/commit-message` writes none, so every one that exists was written by the caller from a real run — that is what makes the section worth reading
+- A Verification line describes a run the session actually performed. A line written from reading instead of running makes every other line in the section doubtful
 
 ## Checklist
 
