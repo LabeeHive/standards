@@ -34,7 +34,7 @@ Issue and pull request templates, and GitHub Saved Replies, are optional and fol
 
 The organization's Renovate GitHub App is installed org-wide. Individual repositories do not install it.
 
-Configuration lives at `.github/renovate.json5` — JSON5 so that overrides can carry a comment explaining themselves, and under `.github/` so GitHub-related configuration stays together.
+Configuration lives at `.github/renovate.json5` — JSON5 to match the shared config it extends, and under `.github/` so GitHub-related configuration stays together.
 
 ```json5
 {
@@ -50,7 +50,7 @@ Extend the shared config rather than restating its rules. It already sets `confi
 
 ### Automerge
 
-Automerge is for updates that would be merged without detailed review, and only where automated tests actually gate the merge. A repository without tests reaches for `:skipStatusChecks`, which removes the only thing making automerge safe — treat it as temporary and write down why.
+Automerge is for updates that would be merged without detailed review, and only where automated tests actually gate the merge. A repository without tests reaches for `:skipStatusChecks`, which removes the only thing making automerge safe. The commit that adds it says so, and names the tracker item that adds the tests; the item closing is what removes `:skipStatusChecks`.
 
 | Update type | Automerge |
 |-------------|-----------|
@@ -65,7 +65,7 @@ Automerge is for updates that would be merged without detailed review, and only 
 
 ### Overrides
 
-Override the shared config only for a project-specific need — `assignees`/`reviewers`, `ignoreDeps` for a package needing special handling, or `packageRules` for project-specific grouping. Each override carries a comment stating why, because the next person reading it cannot tell a deliberate pin from an abandoned one.
+Override the shared config only for a project-specific need — `assignees`/`reviewers`, `ignoreDeps` for a package needing special handling, or `packageRules` for project-specific grouping. The reason for each override goes in the message of the commit that adds it, with the evidence that makes it necessary, and the file holds only the configuration: a comment such as "pin until the migration is done" outlives the migration and nothing fails when it does. A pin that waits on work names that work's tracker item in the commit message.
 
 ```json5
 {
@@ -73,7 +73,6 @@ Override the shared config only for a project-specific need — `assignees`/`rev
   assignees: ['@project-lead'],
   packageRules: [
     {
-      // Pin react version until migration to v19 is complete
       matchPackageNames: ['react', 'react-dom'],
       allowedVersions: '<19.0.0',
     },
@@ -87,5 +86,5 @@ Override the shared config only for a project-specific need — `assignees`/`rev
 - [ ] Auto-merge and delete-branch-on-merge are enabled, and verified by `gh api`
 - [ ] `.github/renovate.json5` extends `github>LabeeHive/.github:default.json5` and sets `assignees`
 - [ ] Nothing in the project config restates what the shared config already provides
-- [ ] Automerge is enabled only where tests gate the merge; any `:skipStatusChecks` says why
-- [ ] Every override carries a comment explaining it
+- [ ] Automerge is enabled only where tests gate the merge; the commit that adds `:skipStatusChecks` names the tracker item that adds the tests
+- [ ] Every override's reason and evidence are in the message of the commit that adds it, and the file holds only the configuration
