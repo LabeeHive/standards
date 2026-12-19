@@ -20,6 +20,8 @@ Merge commits and one-line fixes (typo, trivial config change) can skip the body
 
 The subject line follows Conventional Commits, `<type>: <subject>`: imperative mood ("add", not "added"), English, lowercase start, no trailing period, 50 characters or fewer.
 
+Omit the scope. Write `<type>(<scope>): <subject>` only when the repository's written rules require a scope.
+
 Give it exactly one verb and one object naming the thing changed, then stop. Enumerations ("X and Y") and purpose or method tails ("for X", "to improve Y", "with Z") belong in the body, and they are also what breaks the character limit. The subject names the change, not the file it landed in.
 
 Read `git diff --cached` and `git log --oneline -15` before drafting. The diff decides the type; the recent log shows the conventions this repository already follows, and those win wherever they do not conflict with the rules here.
@@ -87,7 +89,7 @@ Each line below states what the message should say instead, and what the failure
 
 SKILL.md's Pre-Commit Check gates section *presence*; this checklist gates the phrasing quality only this file defines. Run it on the drafted message:
 
-- [ ] Subject line follows the Subject line section (type by first matching rule, one verb + one object, ≤ 50 characters)
+- [ ] Subject line follows the Subject line section (no scope unless the repository requires one, type by first matching rule, one verb + one object, ≤ 50 characters)
 - [ ] Every paragraph whose choice is not obvious carries its *why* (the constraint or the rejected alternative), not a diff narration
 - [ ] Verification names the runs and their verdicts in the tool's words, and says plainly when a run did not complete or was not run
 - [ ] Everything the change needed was done before the commit, and the body describes finished work
