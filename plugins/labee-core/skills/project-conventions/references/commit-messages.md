@@ -1,6 +1,6 @@
 # Commit Messages
 
-A commit message is not a changelog entry — it is a resumption point. Anyone (including a future agent, possibly you after a stall) must be able to read one commit message and know what changed, how it was verified, and what is still open.
+A commit message is not a changelog entry — it is a resumption point. Anyone (including a future agent, possibly you after a stall) must be able to read one commit message and know what changed and how it was verified.
 
 ## Shape
 
@@ -10,8 +10,6 @@ A commit message is not a changelog entry — it is a resumption point. Anyone (
 <what changed and why — one paragraph per logical change>
 
 <verification: what was run, and what it reported>
-
-<known gaps: what is deliberately left undone, and why>
 
 Co-Authored-By: ...
 ```
@@ -44,7 +42,7 @@ Markdown is not automatically `docs`. Files that define behavior — `SKILL.md`,
 
 ## Who writes what
 
-The subject can be drafted from the staged diff and the recent log alone. The body cannot: why a change was made, what was run, and what was left out live in the session that did the work, so the session that wrote the code writes the change paragraphs, Verification, and Known gaps.
+The subject can be drafted from the staged diff and the recent log alone. The body cannot: why a change was made and what was run live in the session that did the work, so the session that wrote the code writes the change paragraphs and Verification.
 
 ## Body
 
@@ -69,21 +67,19 @@ Name what was run and its verdict, so the next reader knows which claims rest on
 
 If a run did not complete, say so. A run that did not finish is void, not a pass.
 
-## Known gaps
+## Finish the change before writing the message
 
-This is a decision record, not an apology. State explicitly what was left undone and why leaving it was the right call for this commit's scope.
+Everything the change needs is done before the commit: a missing test is written, a false positive is removed, a case the change was meant to cover is covered. The message then describes finished work. Work that belongs to a different change goes to the task tracker, where it can be picked up and closed.
 
-- `Known gaps: the sensor has no tests; three states were checked by hand`
-- `Known gaps: the full asset copy and animation rebuild is a separate multi-hour follow-up, explicitly scoped out here rather than attempted half-done`
+A limit that comes from outside the change — an OS or framework limit, information the program cannot obtain, an upstream API that does not exist — is stated as a fact in the paragraph of the change it limits, with its evidence:
 
-The second example is the pattern to imitate generally: name the deferred work, and say *why* it is deferred (scope, time cost, separate concern) rather than leaving a silent gap. A commit with "Known gaps: none" is fine and often correct — write it explicitly rather than omitting the section, so a resuming reader does not have to guess whether the omission means "nothing left" or "forgot to check".
+- `The SDK interface does not say which thread calls the delegate, so the norm reports only methods marked @MainActor; checked against the 26.2 SDK headers`
 
 ## Where messages go wrong
 
 Each line below states what the message should say instead, and what the failure costs when it says something else:
 
 - The subject names the change, not the file it landed in. A subject that only names a file leaves the log unreadable at a glance, which is the one thing the log is for
-- "What changed" and "what is still broken" get separate sections. Bundled into one paragraph, the resuming reader has to re-read the whole body to find the part addressed to them
 - Progress and TODO tracking beyond this commit's own scope goes to the task tracker (see references/task-tracker-integration.md). Git history is immutable, so a status written into it is wrong from the next commit onward
 - A Verification line describes a run the session actually performed. `/commit-message` writes none, so every one that exists was written by the caller from a real run — that is what makes the section worth reading
 
@@ -94,6 +90,7 @@ SKILL.md's Pre-Commit Check gates section *presence*; this checklist gates the p
 - [ ] Subject line follows the Subject line section (type by first matching rule, one verb + one object, ≤ 50 characters)
 - [ ] Every paragraph whose choice is not obvious carries its *why* (the constraint or the rejected alternative), not a diff narration
 - [ ] Verification names the runs and their verdicts in the tool's words, and says plainly when a run did not complete or was not run
-- [ ] Known gaps names each deferred item *and* the reason deferring was right for this scope; "Known gaps: none" written explicitly when true
+- [ ] Everything the change needed was done before the commit, and the body describes finished work
+- [ ] A limit stated in the body comes from outside the change (OS, framework, unavailable information) and carries its evidence
 - [ ] If the body was skipped (merge/one-liner), confirmed there is genuinely nothing to record — not just a short diff
 - [ ] Nothing in the body tracks work beyond this commit's own scope

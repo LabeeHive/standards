@@ -251,7 +251,7 @@ xcrun simctl list devices available
 
 **Required skill:** MUST call `Skill("project-conventions")`.
 
-1. **Generate commit message** - draft the subject line from the staged diff and the recent log, then write the body from what this session changed, verified, and left undone. `/project-conventions` owns both halves — its `references/commit-messages.md` holds the subject rules and the type decision table
+1. **Generate commit message** - draft the subject line from the staged diff and the recent log, then write the body from what this session changed and verified. Everything in the task's scope is finished before committing, so the message describes finished work. `/project-conventions` owns both halves — its `references/commit-messages.md` holds the subject rules and the type decision table
 2. **Commit** - stage the change and `git commit` with that message. The permission prompt is the gate; if it is declined, hand the message to the user instead
 3. **Record work** - `vigilare_add_comment` with summary of changes
 4. **Inform user** - タスク完了は user が行う。Do NOT call `vigilare_complete_reminder`
