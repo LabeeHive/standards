@@ -18,8 +18,9 @@ This document defines standards for writing code examples in documentation. Clea
 
 **✅ Good:**
 
+`projectname/services/user_service.py`:
+
 ```python
-# projectname/services/user_service.py
 from projectname.repositories import UserRepository
 
 class UserService:
@@ -27,8 +28,9 @@ class UserService:
         self.repository = repository
 ```
 
+`src/services/user-service.ts`:
+
 ```typescript
-// src/services/user-service.ts
 import { UserRepository } from '@projectname/repositories';
 
 export class UserService {
@@ -36,10 +38,9 @@ export class UserService {
 }
 ```
 
-**❌ Bad:**
+**❌ Bad:** a specific project name in shared documentation.
 
 ```python
-# Using specific project name
 from acme_corp.repositories import UserRepository
 ```
 
@@ -157,16 +158,13 @@ class OrderService:
 
 ## Code comments
 
-### When to add comments
+### Comments only in the allowed forms
 
-**Add comments for:**
+Code examples carry their intent in names. Design decisions and rejected alternatives go in the commit message or an ADR ([comments become excuses](https://labee.jp/posts/comments-become-excuses)).
 
-- Non-obvious logic or algorithms
-- Design decisions or tradeoffs
-- Performance optimizations
-- Workarounds for known issues
+The only comments an example may show are the forms a project allows on purpose: `// MARK:`, test sections (`// Arrange`, `// Act`, `// Assert`), tool directives (`// regula:`, `// swiftlint:`, `// swift-format-ignore`, `// swift-tools-version:`), a lint suppression that states its reason (`// regula:disable-next-line NORM -- reason`), a `// NOTE:` that states a limit from outside the code (an OS or framework constraint, information the program cannot obtain) which no name can carry, and documentation comments on a public API (see below).
 
-**Example:**
+**❌ Bad:**
 
 ```python
 class ConnectionPool:
@@ -181,24 +179,30 @@ class ConnectionPool:
         return self._create_connection()
 ```
 
----
+**✅ Good:**
 
-### Avoid obvious comments
+```python
+class ConnectionPool:
+    def __init__(self, max_size: int = 10):
+        self.warm_connections = [self._create_connection() for _ in range(max_size)]
+
+    def most_recently_used_connection(self):
+        if self.warm_connections:
+            return self.warm_connections.pop()
+        return self._create_connection()
+```
 
 **❌ Bad:**
 
 ```python
-# Get the user
+# Fetch user with cached permissions to avoid N+1 queries
 user = get_user(user_id)
-
-# Return the user
 return user
 ```
 
 **✅ Good:**
 
 ```python
-# Fetch user with cached permissions to avoid N+1 queries
 user = get_user_with_permissions(user_id)
 return user
 ```
@@ -230,7 +234,7 @@ from projectname.models import Order
 class OrderProcessor:
     def apply_discount(self, order: Order, discount: float) -> float:
         total = order.total - discount
-        total = max(0, total)  # Ensure non-negative
+        total = max(0, total)
 
         notify_customer(order.customer_id, total)
         return total
@@ -305,7 +309,7 @@ def calculate_shipping(weight: float, destination: str) -> float:
     """
     if weight < 0:
         raise ValueError("Weight cannot be negative")
-    # Implementation...
+    return weight * RATE_PER_KG[destination]
 ```
 
 **TypeScript example:**
@@ -323,7 +327,7 @@ function calculateShipping(weight: number, destination: string): number {
   if (weight < 0) {
     throw new Error("Weight cannot be negative");
   }
-  // Implementation...
+  return weight * RATE_PER_KG[destination];
 }
 ```
 
