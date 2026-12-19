@@ -125,11 +125,15 @@ bun ${CLAUDE_SKILL_DIR}/scripts/verify.ts
 
 ## Swift Usage
 
-```swift
-// Good
-Text(String(localized: "welcome.title", defaultValue: "Welcome"))
+**✅ Good:**
 
-// Bad
+```swift
+Text(String(localized: "welcome.title", defaultValue: "Welcome"))
+```
+
+**❌ Bad:**
+
+```swift
 Text("Welcome")
 ```
 

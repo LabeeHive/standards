@@ -25,12 +25,12 @@ enum WindowLevel { }
 enum AuthenticationError { }
 ```
 
-**❌ Bad:**
+**❌ Bad:** `reminderService` is lowerCamelCase, `reminder_model` is snake_case, and `Wlvl` is an abbreviation.
 
 ```swift
-final class reminderService { }   // lowerCamelCase
-struct reminder_model { }   // snake_case
-enum Wlvl { }               // Abbreviation
+final class reminderService { }
+struct reminder_model { }
+enum Wlvl { }
 ```
 
 ---
@@ -54,12 +54,12 @@ let maxRetryCount = 3
 private var cachedItems: [Item] = []
 ```
 
-**❌ Bad:**
+**❌ Bad:** `FetchReminders` and `IsLoading` are UpperCamelCase, and `fetch_reminders` is snake_case.
 
 ```swift
-func FetchReminders() { }    // UpperCamelCase
-func fetch_reminders() { }   // snake_case
-var IsLoading = false        // UpperCamelCase
+func FetchReminders() { }
+func fetch_reminders() { }
+var IsLoading = false
 ```
 
 ---
@@ -87,12 +87,12 @@ final class SaveSelectedListUseCase { }
 final class ValidateReminderTitleUseCase { }
 ```
 
-**❌ Bad:**
+**❌ Bad:** `RemindersUseCase` has no verb, `GetDataUseCase` is too vague, and `ReminderManager` is missing the `UseCase` suffix.
 
 ```swift
-final class RemindersUseCase { }       // No verb
-final class GetDataUseCase { }         // Too vague
-final class ReminderManager { }        // Missing UseCase suffix
+final class RemindersUseCase { }
+final class GetDataUseCase { }
+final class ReminderManager { }
 ```
 
 ---
@@ -135,11 +135,11 @@ let httpResponse: HTTPURLResponse
 let backgroundColor: Color
 ```
 
-**❌ Bad:**
+**❌ Bad:** `bgColor` is an abbreviation, and `numberOfChars` should be `characterCount`.
 
 ```swift
-let bgColor: Color          // Abbreviation
-let numberOfChars: Int      // Use characterCount instead
+let bgColor: Color
+let numberOfChars: Int
 ```
 
 ---

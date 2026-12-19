@@ -114,15 +114,18 @@ This document compares Labee LLC's Swift coding standards with industry-wide bes
    - It wraps `EKReminder` but contains no business rules
    - Uncle Bob's Entity contains critical business rules
 
+   Labee LLC's Model (DTO) is just data, with no business methods:
+
    ```swift
-   // Labee LLC's Model (DTO)
    struct ReminderModel: Identifiable {
        let id: String
        let title: String
-       // ... just data, no business methods
    }
+   ```
 
-   // Uncle Bob's Entity (would have business rules)
+   Uncle Bob's Entity would have business rules:
+
+   ```swift
    struct Reminder {
        func isOverdue() -> Bool { ... }
        func canBeCompleted() -> Bool { ... }
@@ -137,12 +140,13 @@ This document compares Labee LLC's Swift coding standards with industry-wide bes
 
 3. **Repository Contains Framework Dependencies**
 
+   The Repository imports the EventKit framework and uses `EKCalendar` directly:
+
    ```swift
-   // Repository example (has EventKit import)
-   import EventKit  // Framework dependency in Repository
+   import EventKit
 
    final class ReminderRepository: ReminderRepositoryProtocol {
-       // Uses EKCalendar directly
+       private let calendar: EKCalendar
    }
    ```
 
@@ -184,12 +188,16 @@ protocol ReminderRepositoryProtocol { }
 
 **Industry (Apple):**
 
+Capability protocols are named with -able/-ible/-ing:
+
 ```swift
-// Capability protocols: -able/-ible/-ing
 protocol Equatable { }
 protocol ProgressReporting { }
+```
 
-// Conceptual protocols: noun
+Conceptual protocols are named with a noun:
+
+```swift
 protocol Collection { }
 ```
 

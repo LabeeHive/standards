@@ -21,7 +21,6 @@ import Testing
 @testable import ProjectName
 
 struct ReminderUseCaseTests {
-  // Setup via init
   let mockRepository: MockReminderRepository
   let sut: AddReminderUseCase
 
@@ -72,8 +71,11 @@ Use for testing thrown errors:
 await #expect(throws: ValidationError.self) {
   try await sut.execute(title: "")
 }
+```
 
-// With specific error
+To match a specific error value:
+
+```swift
 await #expect(throws: ValidationError.emptyTitle) {
   try await sut.execute(title: "")
 }
@@ -158,9 +160,10 @@ let user = try #require(result.user)
 
 **❌ Bad:**
 
+This test verifies too many behaviors at once.
+
 ```swift
 @Test func addReminder_WithValidTitle_WorksCorrectly() async throws {
-  // Testing too many behaviors in one test
   // Act
   let result = try await sut.execute(title: "Test", notes: nil, dueDate: nil, listID: nil)
 
@@ -189,31 +192,19 @@ struct ReminderUseCaseTests {
 
   @Suite("Creation")
   struct Creation {
-    @Test func create_WithValidTitle_Succeeds() {
-      // Act & Assert
-      // …
-    }
+    @Test func create_WithValidTitle_Succeeds() {}
 
-    @Test func create_WithEmptyTitle_Fails() {
-      // Act & Assert
-      // …
-    }
+    @Test func create_WithEmptyTitle_Fails() {}
   }
 
   @Suite("Validation")
   struct Validation {
-    @Test func validateTitle_WhenTooLong_Fails() {
-      // Act & Assert
-      // …
-    }
+    @Test func validateTitle_WhenTooLong_Fails() {}
   }
 
   @Suite("Deletion")
   struct Deletion {
-    @Test func delete_WithExistingReminder_Succeeds() {
-      // Act & Assert
-      // …
-    }
+    @Test func delete_WithExistingReminder_Succeeds() {}
   }
 }
 ```
@@ -263,16 +254,9 @@ func setQuantity_WithInvalidValue_ThrowsError(quantity: Int) async {
 ```swift
 @Suite(.serialized)
 struct DatabaseTests {
-  @Test func createRecord_WithValidRecord_InsertsData() {
-    // Act & Assert
-    // …
-  }
+  @Test func createRecord_WithValidRecord_InsertsData() {}
 
-  @Test func deleteRecord_WithExistingRecord_RemovesData() {
-    // Act & Assert
-    // …
-  }
-  // Tests run sequentially
+  @Test func deleteRecord_WithExistingRecord_RemovesData() {}
 }
 ```
 

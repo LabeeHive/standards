@@ -101,7 +101,6 @@ final class MockReminderRepository: ReminderRepositoryProtocol {
 
 ```swift
 final class MockFeedbackRepository: FeedbackRepositoryProtocol {
-  // Call tracking
   private(set) var submitParameters: [(feedback: String, email: String?)] = []
   private(set) var discardDraftCallCount = 0
 
@@ -113,8 +112,11 @@ final class MockFeedbackRepository: FeedbackRepositoryProtocol {
     discardDraftCallCount += 1
   }
 }
+```
 
-// In test
+**Usage in tests:**
+
+```swift
 @Test func submitFeedback_WithFeedback_CallsRepositoryOnce() async {
   // Act
   await viewModel.submitFeedback()
@@ -140,7 +142,6 @@ final class MockFeedbackRepository: FeedbackRepositoryProtocol {
 
 ```swift
 final class MockUserRepository: UserRepositoryProtocol {
-  // Return value control
   var userToReturn: User?
   var usersToReturn: [User] = []
 
@@ -152,8 +153,11 @@ final class MockUserRepository: UserRepositoryProtocol {
     return usersToReturn
   }
 }
+```
 
-// In test
+**Usage in tests:**
+
+```swift
 @Test func load_WithUsers_ReturnsUsers() async {
   // Arrange
   mockRepository.usersToReturn = [User(id: "1", name: "John")]
@@ -190,8 +194,11 @@ final class MockReminderRepository: ReminderRepositoryProtocol {
     return remindersToReturn
   }
 }
+```
 
-// In test
+**Usage in tests:**
+
+```swift
 @Test func load_WhenRepositoryFails_SetsErrorMessage() async {
   // Arrange
   mockRepository.shouldThrowError = true
@@ -217,6 +224,8 @@ final class MockReminderRepository: ReminderRepositoryProtocol {
 
 **❌ Bad:**
 
+A test that uses a mock UseCase does not test the business logic.
+
 ```swift
 final class MockFetchRemindersUseCase: FetchRemindersUseCaseProtocol {
   var reminders: [ReminderModel] = []
@@ -226,21 +235,19 @@ final class MockFetchRemindersUseCase: FetchRemindersUseCaseProtocol {
   }
 }
 
-// Test uses mock UseCase - business logic is NOT tested
 let viewModel = ReminderViewModel(useCase: MockFetchRemindersUseCase())
 ```
 
 **✅ Good:**
 
+The Repository is mocked, the UseCase is real and built on the mock Repository, and the ViewModel receives the real UseCase.
+
 ```swift
-// Mock Repository
 let mockRepository = MockReminderRepository()
 mockRepository.remindersToReturn = [testReminder]
 
-// Real UseCase with mocked Repository
 let useCase = FetchRemindersUseCase(repository: mockRepository)
 
-// ViewModel with real UseCase
 let viewModel = ReminderViewModel(useCase: useCase)
 ```
 
@@ -298,7 +305,13 @@ struct AddReminderUseCaseTests {
 
 ```swift
 final class MockReminderRepository: ReminderRepositoryProtocol {
-  // ... properties ...
+  private(set) var fetchAllCallCount = 0
+  private(set) var createParameters: [String] = []
+  private(set) var deleteParameters: [String] = []
+  var remindersToReturn: [ReminderModel] = []
+  var reminderToReturn: ReminderModel?
+  var shouldThrowError = false
+  var errorToThrow: Error = TestError.generic
 
   func reset() {
     fetchAllCallCount = 0
@@ -341,19 +354,15 @@ enum TestError: Error {
 
 ```swift
 final class MockEventKitRepository: EventKitRepositoryProtocol {
-  // Call tracking
   private(set) var fetchRemindersCallCount = 0
   private(set) var requestAccessCallCount = 0
 
-  // Return value control
   var remindersToReturn: [ReminderModel] = []
   var isAuthorizedToReturn = true
 
-  // Error control
   var shouldThrowError = false
   var errorToThrow: Error = TestError.generic
 
-  // Protocol implementation
   var isAuthorized: Bool {
     return isAuthorizedToReturn
   }
@@ -476,7 +485,7 @@ final class MouseTracker {
 
   // Act
   tracker.start()
-  mockTimer.fire()  // Synchronous, no sleep needed
+  mockTimer.fire()
 
   // Assert
   #expect(/* handler was called */)
@@ -511,6 +520,8 @@ struct SystemDebounceScheduler: DebounceSchedulerProtocol {
 
 A cancelled Task in a cancel-and-replace debounce still runs its body up to the cancellation check — it does reach `sleep(nanoseconds:)` and must still be counted. And a Task can be cancelled at any point relative to this mock's internal bookkeeping, including *before* its continuation is even registered. Get either of these wrong and a count-gated wait like `fireAll(afterSleepCallCount:)` can hang forever waiting for a call that will never be counted.
 
+The mock therefore works in this order in `sleep(nanoseconds:)`: it counts the call first and unconditionally, because even an already-cancelled Task runs its body this far and the threshold waiters must see it. It resumes the ready waiters outside the lock, because a continuation's resume can synchronously re-enter the class on another thread. When `onCancel` finds no registered continuation, the registration has not happened yet, so it leaves the ID in `cancelledIDs` for the registration to find; the registration then resolves the continuation immediately with `CancellationError`.
+
 The state lives in a `Mutex` from the Synchronization module (macOS 15, iOS 18 and later), so the mock is `Sendable` for real rather than `@unchecked Sendable`, which regula's `no-unchecked-sendable` reports. A project below those versions keeps the same state in an actor instead.
 
 ```swift
@@ -537,8 +548,6 @@ final class MockDebounceScheduler: DebounceSchedulerProtocol, Sendable {
   var lastNanoseconds: UInt64? { state.withLock { $0.lastNanoseconds } }
 
   func sleep(nanoseconds: UInt64) async throws {
-    // Count first, unconditionally — even a Task that is already cancelled
-    // still runs its body this far, and threshold waiters below must see it.
     let (id, readyWaiters) = state.withLock { state in
       state.sleepCallCount += 1
       state.lastNanoseconds = nanoseconds
@@ -549,8 +558,6 @@ final class MockDebounceScheduler: DebounceSchedulerProtocol, Sendable {
       state.countWaiters.removeAll { count >= $0.threshold }
       return (id, ready)
     }
-    // Resume outside the lock: a continuation's resume can synchronously
-    // re-enter this class on another thread.
     for waiter in readyWaiters { waiter.continuation.resume() }
 
     try await withTaskCancellationHandler {
@@ -560,13 +567,11 @@ final class MockDebounceScheduler: DebounceSchedulerProtocol, Sendable {
           state.pendingContinuations[id] = continuation
           return false
         }
-        // Cancelled before we got here (see onCancel below) — resolve now.
         if cancelledEarly { continuation.resume(throwing: CancellationError()) }
       }
     } onCancel: {
       let pending = state.withLock { state in
         let pending = state.pendingContinuations.removeValue(forKey: id)
-        // Registration hasn't happened yet — leave a marker for it to see.
         if pending == nil { state.cancelledIDs.insert(id) }
         return pending
       }
@@ -608,6 +613,8 @@ final class MockDebounceScheduler: DebounceSchedulerProtocol, Sendable {
 
 **Usage in production:**
 
+`awaitPendingColorUpdate()` is test-only: it waits for the current debounce cycle to finish without exposing the underlying Task itself.
+
 ```swift
 @MainActor
 final class FloatingReminderViewModel {
@@ -629,8 +636,6 @@ final class FloatingReminderViewModel {
     }
   }
 
-  // Test-only: wait for the current debounce cycle to finish without
-  // exposing the underlying Task itself.
   func awaitPendingColorUpdate() async {
     await colorUpdateTask?.value
   }
@@ -638,6 +643,8 @@ final class FloatingReminderViewModel {
 ```
 
 **Usage in tests:**
+
+The test waits until both the cancelled first task and the active second task have reached `sleep`, then resolves both at once. No real sleep happens, so the result is deterministic.
 
 ```swift
 @MainActor
@@ -650,13 +657,11 @@ final class FloatingReminderViewModel {
   viewModel.updateListColor(.red)
   viewModel.updateListColor(.blue)
 
-  // Wait until both the cancelled first task and the active second task
-  // have reached `sleep`, then resolve both at once.
   await mockScheduler.fireAll(afterSleepCallCount: 2)
   await viewModel.awaitPendingColorUpdate()
 
   // Assert
-  #expect(viewModel.committedColor == .blue)  // No real sleep: deterministic
+  #expect(viewModel.committedColor == .blue)
 }
 ```
 

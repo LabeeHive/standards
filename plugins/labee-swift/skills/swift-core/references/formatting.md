@@ -28,7 +28,7 @@ Disable `identifier_name` when adding a config. Labee names by shape, not by len
 ```yaml
 # .swiftlint.yml
 disabled_rules:
-  - identifier_name  # conflicts with naming.md; see swift-core
+  - identifier_name
 ```
 
 ### Out of scope
@@ -46,7 +46,7 @@ Safety and correctness — force unwraps, error handling, concurrency — are no
 - Omit `self` unless required
 - Required cases: initializer disambiguation, closures capturing `self`
 
-**✅ Good:**
+**✅ Good:** `self.name` in the initializer disambiguates the parameter, `greet()` needs no `self`, and `self.items` is required inside the closure.
 
 ```swift
 final class ProjectNameService {
@@ -54,34 +54,34 @@ final class ProjectNameService {
   var items: [Item] = []
 
   init(name: String) {
-    self.name = name  // Required for disambiguation
+    self.name = name
   }
 
   func greet() {
-    display(name)  // No self needed
+    display(name)
   }
 
   func loadAsync() {
     Task {
-      self.items = await fetchItems()  // Required in closure
+      self.items = await fetchItems()
     }
   }
 }
 ```
 
-**❌ Bad:**
+**❌ Bad:** Every `self` here is unnecessary.
 
 ```swift
 final class ProjectNameService {
   var name: String
 
   func greet() {
-    display(self.name)  // Unnecessary self
+    display(self.name)
   }
 
   func process() {
-    self.validate()   // Unnecessary self
-    self.save()       // Unnecessary self
+    self.validate()
+    self.save()
   }
 }
 ```

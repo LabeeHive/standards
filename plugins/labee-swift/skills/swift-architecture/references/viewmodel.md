@@ -114,7 +114,6 @@ final class ProjectNameViewModel: ObservableObject {
     self.deleteItemUseCase = deleteItemUseCase
   }
 
-  // ... methods same as above
 }
 ```
 
@@ -152,15 +151,12 @@ final class ReminderViewModel: ObservableObject {
 }
 ```
 
-**❌ Bad:**
+**❌ Bad:** the hard-coded `FetchRemindersUseCase()` cannot be replaced in tests, and the direct `ReminderService.shared` access skips the UseCase layer.
 
 ```swift
 @MainActor
 final class ReminderViewModel: ObservableObject {
-  // Hard-coded dependency - cannot test
   private let useCase = FetchRemindersUseCase()
-
-  // Direct service access - skips UseCase layer
   private let service = ReminderService.shared
 }
 ```
@@ -176,25 +172,22 @@ final class ReminderViewModel: ObservableObject {
 - All properties are automatically observed
 - Use `@ObservationIgnored` for `var` properties that should not trigger updates
 
-**✅ Good:**
+**✅ Good:** the UI-bound properties are observed automatically, the internal state is marked `@ObservationIgnored`, and a `let` dependency is never observed.
 
 ```swift
 @MainActor
 @Observable
 final class ProjectNameViewModel {
-  // UI-bound properties (automatically observed)
   var visibleItems: [Item] = []
   var isLoading = false
   var errorMessage: String?
 
-  // Internal state (not observed)
   @ObservationIgnored
   private var allItems: [Item] = []
 
   @ObservationIgnored
   private var cache: [String: Data] = [:]
 
-  // Dependencies (a `let` is never observed)
   private let useCase: SomeUseCaseProtocol
 }
 ```
@@ -207,30 +200,28 @@ final class ProjectNameViewModel {
 - Keep `@Published` for state the View observes; internal state and caches are plain properties
 - Keep the number of `@Published` properties minimal
 
-**✅ Good:**
+**✅ Good:** the UI-bound properties are `@Published`, and the internal state is not.
 
 ```swift
 @MainActor
 final class ProjectNameViewModel: ObservableObject {
-  // UI-bound properties
   @Published var visibleItems: [Item] = []
   @Published var isLoading = false
   @Published var errorMessage: String?
 
-  // Internal state (not @Published)
   private var allItems: [Item] = []
   private var cache: [String: Data] = [:]
 }
 ```
 
-**❌ Bad:**
+**❌ Bad:** `cache` and `lastFetchDate` are internal tracking that does not need UI updates, yet they are `@Published`.
 
 ```swift
 @MainActor
 final class ProjectNameViewModel: ObservableObject {
   @Published var items: [Item] = []
-  @Published private var cache: [String: Data] = [:]  // Cache doesn't need UI updates
-  @Published private var lastFetchDate: Date?         // Internal tracking
+  @Published private var cache: [String: Data] = [:]
+  @Published private var lastFetchDate: Date?
 }
 ```
 
@@ -244,7 +235,7 @@ final class ProjectNameViewModel: ObservableObject {
 - Delegate business rules to UseCases
 - ViewModels only handle presentation logic
 
-**✅ Good:**
+**✅ Good:** the UseCase handles validation and creation.
 
 ```swift
 @MainActor
@@ -256,7 +247,6 @@ final class AddReminderViewModel: ObservableObject {
 
   func save() async {
     do {
-      // UseCase handles validation and creation
       try await addReminderUseCase.execute(title: title)
     } catch {
       errorMessage = error.localizedDescription
@@ -265,7 +255,7 @@ final class AddReminderViewModel: ObservableObject {
 }
 ```
 
-**❌ Bad:**
+**❌ Bad:** the ViewModel holds the validation logic and accesses the repository directly.
 
 ```swift
 @MainActor
@@ -273,12 +263,10 @@ final class AddReminderViewModel: ObservableObject {
   @Published var title = ""
 
   func save() async {
-    // Business logic in ViewModel
     guard !title.isEmpty else { return }
     guard title.count <= 100 else { return }
     let trimmed = title.trimmingCharacters(in: .whitespaces)
 
-    // Direct repository access
     try? await repository.create(title: trimmed)
   }
 }
@@ -294,13 +282,15 @@ final class AddReminderViewModel: ObservableObject {
 
 **Solution:** Split responsibilities into multiple ViewModels or extract logic to UseCases.
 
-**❌ Bad:**
+**❌ Bad:** one ViewModel of 1000+ lines handles list, detail, editing, and settings.
 
 ```swift
 @MainActor
 final class MassiveViewModel: ObservableObject {
-  // 1000+ lines of mixed responsibilities
-  // Handles list, detail, editing, settings...
+  func loadItems() async {}
+  func loadDetail() async {}
+  func saveEdit() async {}
+  func updateSettings() async {}
 }
 ```
 
@@ -323,13 +313,12 @@ final class ItemEditorViewModel: ObservableObject { }
 
 **Problem:** Mixing business rules with presentation logic makes testing difficult.
 
-**❌ Bad:**
+**❌ Bad:** the ViewModel holds a business rule, a 10% discount for orders over $100.
 
 ```swift
 @MainActor
 final class OrderViewModel: ObservableObject {
   func calculateTotal() -> Decimal {
-    // Business rule: 10% discount for orders over $100
     let subtotal = items.reduce(0) { $0 + $1.price }
     if subtotal > 100 {
       return subtotal * 0.9
@@ -339,10 +328,9 @@ final class OrderViewModel: ObservableObject {
 }
 ```
 
-**✅ Good:**
+**✅ Good:** the rule lives in a UseCase, and the ViewModel only calls it.
 
 ```swift
-// In UseCase
 final class CalculateOrderTotalUseCase {
   func execute(items: [OrderItem]) -> Decimal {
     let subtotal = items.reduce(0) { $0 + $1.price }
@@ -353,7 +341,6 @@ final class CalculateOrderTotalUseCase {
   }
 }
 
-// In ViewModel
 @MainActor
 final class OrderViewModel: ObservableObject {
   private let calculateTotalUseCase: CalculateOrderTotalUseCaseProtocol

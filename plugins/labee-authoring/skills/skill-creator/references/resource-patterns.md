@@ -120,10 +120,8 @@ function main() {
     process.exit(1);
   }
 
-  // Processing logic
   const result = process(positionals[0]);
 
-  // Output to stdout (consumed by Claude)
   console.log(JSON.stringify(result, null, 2));
 }
 
@@ -135,7 +133,7 @@ main();
 - Shebang: `#!/usr/bin/env bun`
 - Usage documentation at top
 - Exit codes: 0 = success, 1 = failure
-- Errors to stderr, results to stdout
+- Errors to stderr, results to stdout (Claude consumes stdout)
 
 ### Referencing in SKILL.md
 

@@ -33,7 +33,12 @@ final class ContentViewModel {
 
 struct ContentView: View {
   @State private var viewModel = ContentViewModel()
-  // ...
+
+  var body: some View {
+    List(viewModel.items) { item in
+      Text(item.name)
+    }
+  }
 }
 ```
 
@@ -48,7 +53,12 @@ final class ContentViewModel: ObservableObject {
 
 struct ContentView: View {
   @StateObject private var viewModel = ContentViewModel()
-  // ...
+
+  var body: some View {
+    List(viewModel.items) { item in
+      Text(item.name)
+    }
+  }
 }
 ```
 
@@ -64,8 +74,9 @@ Use `@Environment` with `@Observable` for type-safe environment injection.
 
 **✅ Good (@Environment):**
 
+The app entry point injects the state:
+
 ```swift
-// App entry point
 @main
 struct MyApp: App {
   @State private var appState = AppState()
@@ -77,18 +88,25 @@ struct MyApp: App {
     }
   }
 }
+```
 
-// Child view
+A child view reads it:
+
+```swift
 struct ChildView: View {
   @Environment(AppState.self) private var appState
-  // ...
+
+  var body: some View {
+    Text(appState.title)
+  }
 }
 ```
 
 **Legacy (@EnvironmentObject):**
 
+The app entry point injects the state:
+
 ```swift
-// App entry point
 @main
 struct MyApp: App {
   @StateObject private var appState = AppState()
@@ -100,21 +118,27 @@ struct MyApp: App {
     }
   }
 }
+```
 
-// Child view - crashes if .environmentObject() is missing
+A child view reads it, and crashes if `.environmentObject()` is missing:
+
+```swift
 struct ChildView: View {
   @EnvironmentObject var appState: AppState
-  // ...
+
+  var body: some View {
+    Text(appState.title)
+  }
 }
 ```
 
 ### @Bindable for two-way binding
 
-Use `@Bindable` when you need bindings to an `@Observable` object's properties but don't own the instance.
+Use `@Bindable` when you need bindings to an `@Observable` object's properties but don't own the instance. In this example `Item` is `@Observable`.
 
 ```swift
 struct EditView: View {
-  @Bindable var item: Item  // Item is @Observable
+  @Bindable var item: Item
 
   var body: some View {
     TextField("Name", text: $item.name)
@@ -134,32 +158,36 @@ struct EditView: View {
 
 **Standard structure:**
 
+Members appear in this order:
+
+1. Environment properties
+2. State properties
+3. Binding and observed properties (hold an `@Observable` ViewModel with `@State`)
+4. Regular properties
+5. Body
+6. Subviews
+7. Methods
+
 ```swift
 struct ProjectNameView: View {
-  // 1. Environment properties
   @Environment(\.dismiss) private var dismiss
   @Environment(\.colorScheme) private var colorScheme
 
-  // 2. State properties
   @State private var isLoading = false
   @State private var searchText = ""
 
-  // 3. Binding and observed properties
   @Binding var selectedItem: Item?
-  @State private var viewModel = ProjectNameViewModel()  // Use @State with @Observable
+  @State private var viewModel = ProjectNameViewModel()
 
-  // 4. Regular properties
   let title: String
   let items: [Item]
 
-  // 5. Body
   var body: some View {
     content
       .navigationTitle(title)
       .onAppear { viewModel.load() }
   }
 
-  // 6. Subviews
   @ViewBuilder
   private var content: some View {
     if isLoading {
@@ -181,7 +209,6 @@ struct ProjectNameView: View {
     }
   }
 
-  // 7. Methods
   private func didSelect(_ item: Item) {
     selectedItem = item
   }
@@ -212,7 +239,7 @@ struct ContentView: View {
   let title: String
 
   var body: some View {
-    // ...
+    Text(title)
   }
 }
 ```
@@ -228,18 +255,18 @@ struct ContentView: View {
   let title: String
 
   var body: some View {
-    // ...
+    Text(title)
   }
 }
 ```
 
-**❌ Bad:**
+**❌ Bad:** `@StateObject` comes before `@State`, and `@Environment` comes after `@State`.
 
 ```swift
 struct ContentView: View {
-  @StateObject private var viewModel = VM()      // Before State
+  @StateObject private var viewModel = VM()
   @State private var text = ""
-  @Environment(\.dismiss) private var dismiss    // Environment after State
+  @Environment(\.dismiss) private var dismiss
   let title: String
 
   var body: some View { }
@@ -289,7 +316,7 @@ private var contentView: some View {
 }
 ```
 
-**❌ Bad:**
+**❌ Bad:** The header, list rows, and footer are all nested inline in `body`, so it grows deep and hard to read.
 
 ```swift
 var body: some View {
@@ -304,13 +331,13 @@ var body: some View {
       LazyVStack {
         ForEach(items) { item in
           HStack {
-            // Many more nested views...
+            Text(item.name)
           }
         }
       }
     }
     HStack {
-      // Footer content...
+      Text(footerText)
     }
   }
 }
@@ -326,11 +353,11 @@ var body: some View {
 - Delegate business logic to ViewModels
 - Delegate complex operations to UseCases
 
-**✅ Good:**
+**✅ Good:** The View holds the `@Observable` ViewModel with `@State`.
 
 ```swift
 struct ReminderView: View {
-  @State private var viewModel = ReminderViewModel()  // Use @State with @Observable
+  @State private var viewModel = ReminderViewModel()
 
   var body: some View {
     Button("Save") {
@@ -341,7 +368,7 @@ struct ReminderView: View {
 }
 ```
 
-**❌ Bad:**
+**❌ Bad:** The button action holds validation and persistence, which is business logic in the View.
 
 ```swift
 struct ReminderView: View {
@@ -349,7 +376,6 @@ struct ReminderView: View {
 
   var body: some View {
     Button("Save") {
-      // Business logic in View
       if title.count > 10 && !title.isEmpty {
         let reminder = ReminderModel(title: title.trimmingCharacters(in: .whitespaces))
         ReminderService.shared.save(reminder)
@@ -451,8 +477,11 @@ extension View {
     modifier(CardModifier())
   }
 }
+```
 
-// Usage
+Apply it with the extension method:
+
+```swift
 Text("Content")
   .cardStyle()
 ```

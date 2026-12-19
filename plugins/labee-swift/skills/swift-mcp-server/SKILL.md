@@ -214,7 +214,7 @@ enum MCPAppSpecFactory {
 
 ### Step 6: main.swift
 
-The whole process bootstrap is two branches — `RunLoop.main.run()` and its non-obvious rationale live inside NuntiusKit:
+The whole process bootstrap is two branches — `RunLoop.main.run()` and its non-obvious rationale live inside NuntiusKit. `runDaemon(spec:)` and `runForwarder(spec:)` both return `Never`:
 
 ```swift
 import NuntiusKit
@@ -222,10 +222,10 @@ import NuntiusKit
 let spec = MCPAppSpecFactory.make()
 
 if CommandLine.arguments.contains("--daemon") {
-  MCPAppServer.runDaemon(spec: spec)  // -> Never
+  MCPAppServer.runDaemon(spec: spec)
 }
 if CommandLine.arguments.contains("--mcp") {
-  MCPAppServer.runForwarder(spec: spec)  // -> Never
+  MCPAppServer.runForwarder(spec: spec)
 }
 
 AppNameApp.main()
@@ -263,12 +263,12 @@ Ship the plist at `Contents/Library/LaunchAgents/{daemonPlistName}` (add a Copy 
 
 `KeepAlive` must be an unconditional `true`: NuntiusKit's daemon runner self-restarts on binary updates by exiting 0 and letting launchd relaunch the new binary.
 
-The daemon is opt-in. Wire a "Background Service" toggle in Settings to:
+The daemon is opt-in. Wire a "Background Service" toggle in Settings to the use case; `execute(enabled:)` returns `.enabled`, `.requiresApproval`, `.disabled`, or `.failed`:
 
 ```swift
 let useCase = UpdateMCPDaemonRegistrationUseCase(
   daemonService: MCPDaemonService(plistName: "com.example.appname.daemon.plist"))
-useCase.execute(enabled: isOn)  // .enabled / .requiresApproval / .disabled / .failed
+useCase.execute(enabled: isOn)
 ```
 
 Surface `.requiresApproval` in the UI — the user must allow the agent in System Settings > General > Login Items & Extensions.

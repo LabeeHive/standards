@@ -46,11 +46,11 @@ View → ViewModel → UseCase → Repository
 - Data transformation
 - Direct Repository access
 
-**Example:**
+**Example:** the View holds an `@Observable` ViewModel with `@State`.
 
 ```swift
 struct ReminderListView: View {
-  @State private var viewModel: ReminderListViewModel  // Use @State with @Observable
+  @State private var viewModel: ReminderListViewModel
 
   init(viewModel: ReminderListViewModel) {
     _viewModel = State(initialValue: viewModel)
@@ -148,7 +148,7 @@ final class ReminderListViewModel {
 
 **Principle: When in doubt, create a UseCase.**
 
-**Example:**
+**Example:** `execute` validates the title and prepares the data (business logic), then delegates to the Repository.
 
 ```swift
 protocol AddReminderUseCaseProtocol {
@@ -173,14 +173,11 @@ final class AddReminderUseCase: AddReminderUseCaseProtocol {
     dueDate: Date?,
     listID: String?
   ) async throws -> ReminderModel {
-    // Business logic: validation
     try ReminderValidator.validateTitle(title)
 
-    // Business logic: data preparation
     let preparedTitle = ReminderValidator.prepareTitle(title)
     let preparedNotes = notes?.nilIfEmpty
 
-    // Delegate to Repository
     return try await repository.create(
       title: preparedTitle,
       notes: preparedNotes,
@@ -208,7 +205,7 @@ final class AddReminderUseCase: AddReminderUseCaseProtocol {
 - Business logic
 - UI logic
 
-**Example:**
+**Example:** the Repository integrates with EventKit and returns `ReminderModel` values.
 
 ```swift
 protocol ReminderRepositoryProtocol {
@@ -236,7 +233,6 @@ final class ReminderRepository: ReminderRepositoryProtocol {
   }
 
   func fetchAll() async throws -> [ReminderModel] {
-    // EventKit integration
     let predicate = eventStore.predicateForReminders(in: nil)
     let reminders = try await eventStore.reminders(matching: predicate)
     return reminders.map { ReminderModel(from: $0) }
@@ -251,12 +247,15 @@ final class ReminderRepository: ReminderRepositoryProtocol {
     let reminder = EKReminder(eventStore: eventStore)
     reminder.title = title
     reminder.notes = notes
-    // ... configure reminder
     try eventStore.save(reminder, commit: true)
     return ReminderModel(from: reminder)
   }
 
-  // Other implementations...
+  func update(_ reminder: ReminderModel) async throws -> ReminderModel {
+    reminder
+  }
+
+  func delete(_ reminderID: String) async throws {}
 }
 ```
 
@@ -301,7 +300,6 @@ Different layers use different injection patterns:
 ```swift
 struct ContentView: View {
   @State private var viewModel = ContentViewModel()
-  // ...
 }
 ```
 
@@ -322,16 +320,14 @@ struct ReminderListView: View {
 ```swift
 struct ChildView: View {
   @Environment(AppState.self) private var appState
-  // ...
 }
 ```
 
-**For receiving without ownership:**
+**For receiving without ownership (a plain property, no wrapper):**
 
 ```swift
 struct ItemRow: View {
-  let item: Item  // Plain property, no wrapper
-  // ...
+  let item: Item
 }
 ```
 
@@ -388,14 +384,14 @@ enum CacheManagerTestFactory {
 }
 ```
 
-**❌ Bad: a production default reaches the real system from a test that leaves it out:**
+**❌ Bad: a production default reaches the real system from a test that leaves it out (`CacheManager()` compiles and reads the real clock):**
 
 ```swift
 final class CacheManager {
   init(dateGenerator: @escaping () -> Date = Date.init) {}
 }
 
-let cache = CacheManager()  // a test compiles and reads the real clock
+let cache = CacheManager()
 ```
 
 ---
@@ -495,13 +491,12 @@ Button("Submit") {
 
 ### Business rules in ViewModel
 
-**❌ Bad:**
+**❌ Bad:** the ViewModel holds the business rule.
 
 ```swift
 @MainActor
 final class ReminderViewModel: ObservableObject {
   func validate() -> Bool {
-    // Business rules in ViewModel
     return title.count >= 3 && title.count <= 100
   }
 }
@@ -513,7 +508,6 @@ final class ReminderViewModel: ObservableObject {
 final class AddReminderUseCase {
   func execute(title: String) throws {
     try ReminderValidator.validateTitle(title)
-    // ...
   }
 }
 ```
@@ -533,15 +527,13 @@ final class ReminderRepository {
 }
 ```
 
-**✅ Good:**
+**✅ Good:** the Repository returns raw data, and the ViewModel handles formatting.
 
 ```swift
-// Repository returns raw data
 final class ReminderRepository {
   func fetchReminders() -> [ReminderModel] { }
 }
 
-// ViewModel handles formatting
 @MainActor
 final class ReminderViewModel {
   var formattedList: String {

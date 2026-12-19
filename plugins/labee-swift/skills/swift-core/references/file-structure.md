@@ -78,7 +78,7 @@ private func process() { }
 
 ```swift
 final class ProjectNameViewController: UIViewController {
-  // Main implementation
+  var items: [Item] = []
 }
 
 // MARK: - UITableViewDataSource
@@ -89,16 +89,14 @@ extension ProjectNameViewController: UITableViewDataSource {
   }
 
   func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-    // Implementation
+    UITableViewCell()
   }
 }
 
 // MARK: - UITableViewDelegate
 
 extension ProjectNameViewController: UITableViewDelegate {
-  func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-    // Implementation
-  }
+  func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {}
 }
 ```
 
