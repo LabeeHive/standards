@@ -162,7 +162,9 @@ class OrderService:
 
 Code examples carry their intent in names. Design decisions and rejected alternatives go in the commit message or an ADR ([comments become excuses](https://labee.jp/posts/comments-become-excuses)).
 
-The only comments an example may show are the forms a project allows on purpose: `// MARK:`, test sections (`// Arrange`, `// Act`, `// Assert`), tool directives (`// regula:`, `// swiftlint:`, `// swift-format-ignore`, `// swift-tools-version:`), a lint suppression that states its reason (`// regula:disable-next-line NORM -- reason`), a `// NOTE:` that states a limit from outside the code (an OS or framework constraint, information the program cannot obtain) which no name can carry, and documentation comments on a public API (see below).
+The only comments an example may show are the forms a project allows on purpose: `// MARK:`, test sections (`// Arrange`, `// Act`, `// Assert`, `// Act & Assert`), tool directives (`// regula:`, `// swiftlint:`, `// swift-format-ignore`, `// swift-tools-version:`), a lint suppression that states its reason (`// regula:disable-next-line NORM -- reason`), and a `// NOTE: ` that states a limit from outside the code (an OS or framework constraint, information the program cannot obtain) which no name can carry. These are the forms regula's `comment-allowed-only` keeps by default.
+
+Documentation comments (`///`, docstrings, JSDoc) are comments too: a public API carries its contract in its names, parameter labels and types.
 
 **❌ Bad:**
 
@@ -281,58 +283,6 @@ export class UserService {
 
 ---
 
-## Documentation comments
-
-### Include doc comments for public APIs
-
-**Rules:**
-
-- Use the documentation comment style for each language
-- Provide description, parameters, and return values
-- Keep descriptions concise (1-2 sentences)
-
-**Python example:**
-
-```python
-def calculate_shipping(weight: float, destination: str) -> float:
-    """Calculate shipping cost based on weight and destination.
-
-    Args:
-        weight: Package weight in kilograms.
-        destination: Two-letter country code (ISO 3166-1 alpha-2).
-
-    Returns:
-        Shipping cost in USD.
-
-    Raises:
-        ValueError: If weight is negative or destination is invalid.
-    """
-    if weight < 0:
-        raise ValueError("Weight cannot be negative")
-    return weight * RATE_PER_KG[destination]
-```
-
-**TypeScript example:**
-
-```typescript
-/**
- * Calculate shipping cost based on weight and destination.
- *
- * @param weight - Package weight in kilograms
- * @param destination - Two-letter country code (ISO 3166-1 alpha-2)
- * @returns Shipping cost in USD
- * @throws {Error} If weight is negative or destination is invalid
- */
-function calculateShipping(weight: number, destination: string): number {
-  if (weight < 0) {
-    throw new Error("Weight cannot be negative");
-  }
-  return weight * RATE_PER_KG[destination];
-}
-```
-
----
-
 ## Example categories
 
 ### Full class/module examples
@@ -347,17 +297,14 @@ import (
     "errors"
 )
 
-// Service handles user-related business logic.
 type Service struct {
     repo Repository
 }
 
-// NewService creates a new user service.
 func NewService(repo Repository) *Service {
     return &Service{repo: repo}
 }
 
-// Create creates a new user with the given details.
 func (s *Service) Create(ctx context.Context, req CreateRequest) (*User, error) {
     existing, err := s.repo.FindByEmail(ctx, req.Email)
     if err != nil && !errors.Is(err, ErrNotFound) {
@@ -447,5 +394,3 @@ curl -H "Authorization: Bearer $TOKEN" \
 
 - [Google code samples guide](https://developers.google.com/style/code-samples)
 - [MDN code example guidelines](https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Code_style_guide)
-- [Python docstring conventions (PEP 257)](https://peps.python.org/pep-0257/)
-- [TypeScript documentation](https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html)

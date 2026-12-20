@@ -456,8 +456,7 @@ final class MockTimerProvider: TimerProviderProtocol {
     return MockTimerToken(provider: self)
   }
 
-  /// Fire the timer callback synchronously
-  func fire() {
+  func fireSynchronously() {
     storedHandler?()
   }
 }
@@ -485,7 +484,7 @@ final class MouseTracker {
 
   // Act
   tracker.start()
-  mockTimer.fire()
+  mockTimer.fireSynchronously()
 
   // Assert
   #expect(/* handler was called */)
@@ -520,7 +519,7 @@ struct SystemDebounceScheduler: DebounceSchedulerProtocol {
 
 A cancelled Task in a cancel-and-replace debounce still runs its body up to the cancellation check — it does reach `sleep(nanoseconds:)` and must still be counted. And a Task can be cancelled at any point relative to this mock's internal bookkeeping, including *before* its continuation is even registered. Get either of these wrong and a count-gated wait like `fireAll(afterSleepCallCount:)` can hang forever waiting for a call that will never be counted.
 
-The mock therefore works in this order in `sleep(nanoseconds:)`: it counts the call first and unconditionally, because even an already-cancelled Task runs its body this far and the threshold waiters must see it. It resumes the ready waiters outside the lock, because a continuation's resume can synchronously re-enter the class on another thread. When `onCancel` finds no registered continuation, the registration has not happened yet, so it leaves the ID in `cancelledIDs` for the registration to find; the registration then resolves the continuation immediately with `CancellationError`.
+The mock therefore works in this order in `sleep(nanoseconds:)`: it counts the call first and unconditionally, because even an already-cancelled Task runs its body this far and the threshold waiters must see it. It resumes the ready waiters outside the lock, because a continuation's resume can synchronously re-enter the class on another thread. When `onCancel` finds no registered continuation, the registration has not happened yet, so it leaves the ID in `cancelledIDs` for the registration to find; the registration then resolves the continuation immediately with `CancellationError`. `fireAll(afterSleepCallCount:)` waits on a continuation registered under the same lock as the counter: a `Task.yield()` poll loop has no forward-progress guarantee on the cooperative thread pool and can hang.
 
 The state lives in a `Mutex` from the Synchronization module (macOS 15, iOS 18 and later), so the mock is `Sendable` for real rather than `@unchecked Sendable`, which regula's `no-unchecked-sendable` reports. A project below those versions keeps the same state in an actor instead.
 
@@ -579,7 +578,6 @@ final class MockDebounceScheduler: DebounceSchedulerProtocol, Sendable {
     }
   }
 
-  /// Resolves all pending sleeps, simulating debounce/timer completion.
   func fireAll() {
     let continuations = state.withLock { state in
       let continuations = state.pendingContinuations
@@ -591,12 +589,6 @@ final class MockDebounceScheduler: DebounceSchedulerProtocol, Sendable {
     }
   }
 
-  /// Waits until `count` `sleep(nanoseconds:)` calls have been recorded —
-  /// including calls made by Tasks that were already cancelled before
-  /// reaching `sleep` — then fires. This uses a continuation-based waiter
-  /// registered under the same lock as the counter, never a `Task.yield()`
-  /// poll loop: polling has no forward-progress guarantee on the cooperative
-  /// thread pool and can hang indefinitely.
   func fireAll(afterSleepCallCount count: Int) async {
     await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
       let reached = state.withLock { state in

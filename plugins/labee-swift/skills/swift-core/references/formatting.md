@@ -15,7 +15,7 @@ xcrun swift-format --recursive . --in-place  # fix
 
 Each project's `.swift-format` is authoritative. Labee projects currently agree on 2-space indentation, a 100-character line length, and at most one consecutive blank line, which also match the tool's defaults — so do not restate those numbers in a review comment, run the tool.
 
-`swift-format` decides indentation, line length, brace placement and spacing, trailing commas in multi-line literals, blank-line runs, whitespace, and comment style: `/* */` block comments and JavaDoc-style `/** */` documentation are both rejected in favour of `//` and `///`. Findings of that kind belong to the tool, not to a reviewer.
+`swift-format` decides indentation, line length, brace placement and spacing, trailing commas in multi-line literals, blank-line runs, whitespace, and comment style, which rejects `/* */` block comments. Which comments may exist at all is regula's `comment-allowed-only`. Findings of that kind belong to the tool, not to a reviewer.
 
 Measured on a deliberately malformed file, `swift-format` reported 15 findings across those categories. It reported nothing on a file whose only problems were the two below.
 
