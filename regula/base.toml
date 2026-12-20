@@ -15,6 +15,7 @@ lua = [
   "norms/published-private-internal.lua",
   "norms/release-pbxproj-no-code-coverage.lua",
   "norms/test-body-control-flow.lua",
+  "norms/view-layer-boundary.lua",
 ]
 
 [norms.nonisolated-extension]
