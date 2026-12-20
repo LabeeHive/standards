@@ -7,6 +7,7 @@ lua = [
   "norms/no-literal-appstorage-key.lua",
   "norms/no-mock-bool-called-flag.lua",
   "norms/no-mock-usecase.lua",
+  "norms/no-nslocalizedstring.lua",
   "norms/no-production-store-in-preview.lua",
   "norms/plain-button-hit-area.lua",
   "norms/published-private-internal.lua",
