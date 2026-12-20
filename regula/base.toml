@@ -1,6 +1,7 @@
 lua = [
   "norms/comment-allowed-only.lua",
   "norms/domain-terminology-guard.lua",
+  "norms/isolation-escape-hatch.lua",
   "norms/no-hardcoded-info-plist-secrets.lua",
   "norms/no-literal-accessibility-identifier.lua",
   "norms/no-literal-appstorage-key.lua",
