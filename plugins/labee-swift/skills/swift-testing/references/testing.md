@@ -10,7 +10,6 @@ This document defines testing conventions using Swift Testing framework. Followi
 
 **Rules:**
 
-- Use `@Test` macro for test methods
 - Use `init()` for setup
 
 **Standard structure:**
@@ -53,8 +52,6 @@ struct ReminderUseCaseTests {
 ## Assertions
 
 ### #expect
-
-Use `#expect` for all assertions:
 
 ```swift
 #expect(result == expected)

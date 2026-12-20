@@ -12,8 +12,6 @@ This document defines conventions for SwiftUI Views. Following these conventions
 
 ### @Observable vs ObservableObject
 
-Use `@Observable` for new code. It provides better performance through granular property tracking.
-
 | Aspect | @Observable (Recommended) | ObservableObject (Legacy) |
 |--------|---------------------------|---------------------------|
 | Performance | Better - tracks only accessed properties | All @Published trigger redraws |
@@ -63,8 +61,6 @@ struct ContentView: View {
 ```
 
 ### @Environment vs @EnvironmentObject
-
-Use `@Environment` with `@Observable` for type-safe environment injection.
 
 | Aspect | @Environment (Recommended) | @EnvironmentObject (Legacy) |
 |--------|----------------------------|----------------------------|
@@ -457,7 +453,7 @@ Text("Hello")
   .clipShape(RoundedRectangle(cornerRadius: 8))
 ```
 
-> **Note:** Use `clipShape(RoundedRectangle(cornerRadius:))` instead of the deprecated `cornerRadius(_:)`. `.quaternary` is a `ShapeStyle` that works on macOS and iOS; `secondarySystemBackground` is a UIKit color (`Color(.secondarySystemBackground)`, iOS only).
+> **Note:** `.quaternary` is a `ShapeStyle` that works on macOS and iOS; `secondarySystemBackground` is a UIKit color (`Color(.secondarySystemBackground)`, iOS only).
 
 **Custom modifier example:**
 

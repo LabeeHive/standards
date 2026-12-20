@@ -23,6 +23,6 @@ xcrun swift-format --recursive . --in-place
 
 | File | Load When |
 |------|-----------|
-| references/naming.md | Naming a type, function, variable, event handler, UseCase, constant, or abbreviation |
+| references/naming.md | Naming a type, function, variable, UseCase, constant, or abbreviation |
 | references/formatting.md | Indentation, line length, braces, `self` usage, comments, trailing commas, blank lines |
-| references/file-structure.md | Ordering imports, MARK comments, grouping conformances in extensions, directory layout |
+| references/file-structure.md | Ordering imports, grouping conformances in extensions, directory layout |

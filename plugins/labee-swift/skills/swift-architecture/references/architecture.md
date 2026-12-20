@@ -267,11 +267,9 @@ final class ReminderRepository: ReminderRepositoryProtocol {
 
 - All dependencies are injected through initializers
 - Use protocol types for dependencies
-- Take every dependency as a required argument, with no default value: a default lets a test that leaves the argument out reach the real implementation without noticing
 - Build the production implementations in one composition (the app's entry or a `Live` namespace beside the type) and hand them in from there
-- Keep test defaults in a test factory, not in the production initializer
 - A type that only ever builds itself through its own `shared` is its own composition and builds the real values there
-- An identity that only has to be distinct within the process is a generation counter or an `ObjectIdentifier`, not a fresh `UUID` (an `ObjectIdentifier` only while its object is alive for every comparison: a released object's identifier can be reused, so a result that can arrive after release is matched by a generation counter); a `UUID` that must be unique across processes or persists comes from an injected generator
+- An identity that only has to be distinct within the process is a generation counter or an `ObjectIdentifier` (an `ObjectIdentifier` only while its object is alive for every comparison: a released object's identifier can be reused, so a result that can arrive after release is matched by a generation counter)
 
 ### Injection patterns by layer
 
@@ -373,35 +371,14 @@ enum AppComposition {
 }
 ```
 
-**Test factory (test defaults kept beside the tests):**
-
-```swift
-@MainActor
-enum CacheManagerTestFactory {
-  static func make(now: Date = Date(timeIntervalSince1970: 0)) -> CacheManager {
-    CacheManager(dateGenerator: { now })
-  }
-}
-```
-
-**❌ Bad: a production default reaches the real system from a test that leaves it out (`CacheManager()` compiles and reads the real clock):**
-
-```swift
-final class CacheManager {
-  init(dateGenerator: @escaping () -> Date = Date.init) {}
-}
-
-let cache = CacheManager()
-```
-
 ---
 
 ## Isolation
 
 - Make isolation true in the types rather than asserting it: do not silence the compiler with `MainActor.assumeIsolated`, `nonisolated(unsafe)` or `@preconcurrency` (regula's `no-unchecked-sendable` covers `@unchecked Sendable`); an exception that cannot be avoided carries its reason in the commit that introduces it
-- A callback that arrives on a dispatch queue or from C hops with `Task { @MainActor in }`, and the main-actor object that receives it ignores a hop that lands after it stopped, by checking it still holds the event source
-- Split by what a type holds: a decision that takes only inputs and returns outputs is a value type with no injected protocols (a Policy); a type that composes injected `...UseCaseProtocol` dependencies is a UseCase; a type that owns mutable state is a `@MainActor final class` coordinator
-- In a module whose default isolation is `MainActor` (`SWIFT_DEFAULT_ACTOR_ISOLATION`), a value type that touches no UI declares `nonisolated` on the type itself, not on its members, and repeats it on an extension in another file; a UseCase whose dependencies are all such types is `nonisolated` together with its `...UseCaseProtocol`, and the protocol is `Sendable` when every conformer, test doubles included, is
+- The main-actor object that receives a callback ignores a hop that lands after it stopped, by checking it still holds the event source
+- Split by what a type holds: a type that composes injected `...UseCaseProtocol` dependencies is a UseCase; a type that owns mutable state is a `@MainActor final class` coordinator
+- In a module whose default isolation is `MainActor` (`SWIFT_DEFAULT_ACTOR_ISOLATION`), a value type that touches no UI declares `nonisolated` on the type itself, not on its members; a UseCase whose dependencies are all such types is `nonisolated` together with its `...UseCaseProtocol`, and the protocol is `Sendable` when every conformer, test doubles included, is
 - A Policy or UseCase that reads a main-actor class stays on the main actor rather than being forced `nonisolated`
 
 ---

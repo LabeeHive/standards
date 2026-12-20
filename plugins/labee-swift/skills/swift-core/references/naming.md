@@ -12,7 +12,6 @@ This document defines naming conventions for Swift code. Consistent naming impro
 
 **Rules:**
 
-- Use `UpperCamelCase` for all type names
 - Use nouns or noun phrases
 - Spell words out, keeping only abbreviations a reader already knows
 
@@ -25,11 +24,9 @@ enum WindowLevel { }
 enum AuthenticationError { }
 ```
 
-**❌ Bad:** `reminderService` is lowerCamelCase, `reminder_model` is snake_case, and `Wlvl` is an abbreviation.
+**❌ Bad:** `Wlvl` is an abbreviation.
 
 ```swift
-final class reminderService { }
-struct reminder_model { }
 enum Wlvl { }
 ```
 
@@ -39,7 +36,6 @@ enum Wlvl { }
 
 **Rules:**
 
-- Use `lowerCamelCase` for all function and variable names
 - Use verb phrases for functions
 - Use nouns for variables
 
@@ -53,20 +49,6 @@ var isLoading = false
 let maxRetryCount = 3
 private var cachedItems: [Item] = []
 ```
-
-**❌ Bad:** `FetchReminders` and `IsLoading` are UpperCamelCase, and `fetch_reminders` is snake_case.
-
-```swift
-func FetchReminders() { }
-func fetch_reminders() { }
-var IsLoading = false
-```
-
----
-
-## Event handlers
-
-Name an event handler `did…` or `will…` followed by the action, such as `didTapSaveButton`; regula's `event-handler-prefix` reports `handle…` and `on…`.
 
 ---
 
@@ -129,8 +111,6 @@ final class ProjectNameService {
 **✅ Good:**
 
 ```swift
-let userID: String
-let imageURL: URL
 let httpResponse: HTTPURLResponse
 let backgroundColor: Color
 ```

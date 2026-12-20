@@ -91,7 +91,6 @@ final class MockReminderRepository: ReminderRepositoryProtocol {
 
 **Rules:**
 
-- Record every call, not whether a call happened: a Boolean cannot tell one call from two, so a duplicated call passes unnoticed
 - When the tests check arguments, append them to a `private(set) var xxxParameters: [...]` array on each call; its `count` is the call count
 - When no argument is checked, keep a `private(set) var xxxCallCount = 0` and increment it on each call
 - Assert the exact count: `== 1`, `== 0` or `.isEmpty`, never `> 0`
@@ -395,13 +394,12 @@ Before running tests, verify:
 - [ ] No network communication
 - [ ] No database operations
 - [ ] No system settings changes
-- [ ] No production initializer gives a dependency a default value, so a test that leaves one out fails to compile rather than reaching the real one
 
 ---
 
 ## System dependency abstraction
 
-Abstract system APIs (Timer, Task.sleep-based delay, Date, UUID, the app's or the keyboard's state, a notification centre, etc.) to make code testable without real delays or non-deterministic values. The production type takes each one as a required argument with no default; the real one is built in the composition and the test one in a test factory, so a test cannot reach the real API by leaving the argument out. An identity that only has to be distinct within the process is a generation counter or an `ObjectIdentifier` rather than a `UUID`, and needs no injection.
+Abstract system APIs (Timer, Task.sleep-based delay, Date, UUID, the app's or the keyboard's state, a notification centre, etc.) to make code testable without real delays or non-deterministic values. An identity that only has to be distinct within the process is a generation counter or an `ObjectIdentifier` rather than a `UUID`, and needs no injection.
 
 ### Timer abstraction
 

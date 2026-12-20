@@ -4,7 +4,7 @@
 
 This document defines conventions for ViewModels in SwiftUI applications. ViewModels manage UI state and coordinate with UseCases to execute business logic.
 
-> **Note:** This document targets macOS 14+ / iOS 17+. Use `@Observable` for new code. Legacy `ObservableObject` patterns are provided for reference.
+> **Note:** This document targets macOS 14+ / iOS 17+. Legacy `ObservableObject` patterns are provided for reference.
 
 ---
 
@@ -130,8 +130,8 @@ final class ProjectNameViewModel: ObservableObject {
 
 - Inject all dependencies through the initializer
 - Use protocol types for dependencies
-- Take every dependency as a required argument, with no default value, and build the production implementations in the composition (see [architecture](architecture.md#dependency-injection))
-- This enables testing with mocks, and a test that leaves a dependency out fails to compile instead of reaching the real one
+- Build the production implementations in the composition (see [architecture](architecture.md#dependency-injection))
+- This enables testing with mocks
 
 **✅ Good:**
 

@@ -37,36 +37,6 @@ import SwiftUI
 
 ---
 
-## MARK comments
-
-**Rules:**
-
-- Use `// MARK: -` for major sections (includes separator line)
-- Use `// MARK:` for subsections (no separator line)
-- Keep section names concise and consistent
-
-**✅ Good:**
-
-```swift
-// MARK: - Properties
-
-@Published var items: [Item] = []
-
-// MARK: - Initialization
-
-init() { }
-
-// MARK: - Public methods
-
-func load() { }
-
-// MARK: - Private methods
-
-private func process() { }
-```
-
----
-
 ## Extensions
 
 **Rules:**
