@@ -70,7 +70,18 @@ severity = "warning"
 [norms.no-print]
 severity = "warning"
 calls = ["print", "debugPrint", "dump"]
+
+[norms.no-silent-try]
+enabled = true
+
+[norms.no-periodic-timer]
+enabled = true
+
+[norms.suppression-reason]
+enabled = true
 ```
+
+The Lua norms shared by every Labee Swift project, `comment-allowed-only` first, live in the `regula/norms/` directory of LabeeHive/standards. A project lists the ones it uses under `lua`, from its checkout of that repository; `regula/README.md` there names each norm and its options.
 
 Norms that are on by default and need no entry (for example `constant-naming`, `acronym-case`, `event-handler-prefix`, `suite-is-struct`, `test-name-no-test-prefix`, `tests-no-shared-state`, `observable-main-actor`) still apply.
 
