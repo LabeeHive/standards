@@ -78,3 +78,26 @@ enabled = true
 
 [norms.suppression-reason]
 enabled = true
+
+[norms.mark-section-name]
+enabled = true
+
+[norms.policy-shape]
+enabled = true
+
+[norms.no-system-default]
+enabled = true
+composition_names = ["Live", "live"]
+
+[norms.no-default-dependency]
+enabled = true
+composition_names = ["Live", "live"]
+
+[norms.prefer-observable-macro]
+enabled = true
+
+[norms.test-no-force-unwrap]
+enabled = true
+
+[norms.test-no-force-try]
+enabled = true
