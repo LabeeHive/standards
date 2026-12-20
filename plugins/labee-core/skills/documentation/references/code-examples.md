@@ -322,29 +322,31 @@ func (s *Service) Create(ctx context.Context, req CreateRequest) (*User, error) 
 
 ### Snippet examples
 
-Use for demonstrating specific techniques:
+Use for demonstrating specific techniques. Here the context manager commits the transaction on exit, or rolls it back on an exception:
 
 ```python
-# Using context manager for resource cleanup
 with database.transaction() as tx:
     tx.execute("INSERT INTO users (name) VALUES (?)", [name])
     tx.execute("INSERT INTO audit_log (action) VALUES (?)", ["user_created"])
-# Transaction automatically committed or rolled back
 ```
 
 ---
 
 ### Anti-pattern examples
 
-Use for showing what NOT to do:
+Use for showing what NOT to do, as a ❌/✅ pair.
+
+**❌ Bad:** the query interpolates input, which allows SQL injection.
 
 ```python
-# ❌ BAD: SQL injection vulnerability
 def get_user(user_id: str):
     query = f"SELECT * FROM users WHERE id = '{user_id}'"
     return db.execute(query)
+```
 
-# ✅ GOOD: Parameterized query
+**✅ Good:** a parameterized query.
+
+```python
 def get_user(user_id: str):
     query = "SELECT * FROM users WHERE id = ?"
     return db.execute(query, [user_id])

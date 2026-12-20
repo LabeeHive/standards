@@ -25,8 +25,9 @@ Not adopted across Labee projects yet — no project ships a `.swiftlint.yml` to
 
 Disable `identifier_name` when adding a config. Labee names by shape, not by length, and SwiftLint's default warns on identifiers shorter than 3 or longer than 40 characters and errors below 2 or above 60 (only `id` is excluded), which flags names `naming.md` allows. The naming rules are held by `naming.md` and regula's norms, which match the standard.
 
+`.swiftlint.yml`:
+
 ```yaml
-# .swiftlint.yml
 disabled_rules:
   - identifier_name
 ```

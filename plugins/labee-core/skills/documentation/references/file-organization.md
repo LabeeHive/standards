@@ -173,13 +173,10 @@ This directory contains coding standards applicable to all projects.
 - Leave authorship and dates to git history, which already holds them
 - Exception: YAML frontmatter for publishing systems
 
-**✅ Good:**
+**✅ Good:** read a document's history and changes from git.
 
 ```bash
-# View document history
 git log --follow docs/03_development/swift/naming.md
-
-# View specific changes
 git diff HEAD~1 docs/03_development/swift/naming.md
 ```
 

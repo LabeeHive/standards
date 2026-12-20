@@ -467,9 +467,18 @@ final class MockTimerProvider: TimerProviderProtocol {
 ```swift
 final class MouseTracker {
   private let timerProvider: TimerProviderProtocol
+  private let didTick: () -> Void
+  private var timerToken: TimerTokenProtocol?
 
-  init(timerProvider: TimerProviderProtocol) {
+  init(timerProvider: TimerProviderProtocol, didTick: @escaping () -> Void) {
     self.timerProvider = timerProvider
+    self.didTick = didTick
+  }
+
+  func start() {
+    timerToken = timerProvider.scheduledTimer(withTimeInterval: 0.1, repeats: false) {
+      [didTick] in didTick()
+    }
   }
 }
 ```
@@ -480,14 +489,15 @@ final class MouseTracker {
 @Test func start_WhenTimerFires_CallsHandler() {
   // Arrange
   let mockTimer = MockTimerProvider()
-  let tracker = MouseTracker(timerProvider: mockTimer)
+  var tickCount = 0
+  let tracker = MouseTracker(timerProvider: mockTimer) { tickCount += 1 }
 
   // Act
   tracker.start()
   mockTimer.fireSynchronously()
 
   // Assert
-  #expect(/* handler was called */)
+  #expect(tickCount == 1)
 }
 ```
 

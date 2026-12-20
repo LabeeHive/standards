@@ -16,11 +16,9 @@ This document defines standards for writing AI agent context files (AGENTS.md, C
 - Create symlinks for tool-specific files (CLAUDE.md, GEMINI.md, etc.)
 - Place at the repository root
 
-**Setup:**
+**Setup:** write `AGENTS.md`, then link the tool-specific files to it.
 
 ```bash
-# Create AGENTS.md as the main file
-# Then create symlinks for tool-specific files
 ln -s AGENTS.md CLAUDE.md
 ln -s AGENTS.md GEMINI.md
 ```
