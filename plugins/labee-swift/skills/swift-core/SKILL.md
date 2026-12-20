@@ -15,8 +15,8 @@ Where a standard here differs from a common Swift convention, the difference is 
 Formatting is enforced by the tool, not by reading. Run it rather than reviewing indentation, line length, braces, spacing, trailing commas, blank lines, or comment style by eye:
 
 ```bash
-xcrun swift-format lint --recursive .        # report
-xcrun swift-format --recursive . --in-place  # fix
+xcrun swift-format lint --recursive .
+xcrun swift-format --recursive . --in-place
 ```
 
 ## Reference Files

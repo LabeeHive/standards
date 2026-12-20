@@ -10,7 +10,7 @@ Before doing anything else, read the last completed commit and the latest commen
 
 ```
 git log -1
-git show <hash>   # what changed, and how it was verified
+git show <hash>
 ```
 
 The commit says what is done and what that rests on: the change it describes was finished before it was committed (see references/commit-messages.md). The tracker comment (see references/task-tracker-integration.md) says what the larger task still needs and what is next across commits. Together they are the starting instruction.

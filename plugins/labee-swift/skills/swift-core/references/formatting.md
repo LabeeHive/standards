@@ -9,8 +9,8 @@ Swift formatting standards for Labee projects. Most of them are enforced by `swi
 ## Run the formatter
 
 ```bash
-xcrun swift-format lint --recursive .        # report
-xcrun swift-format --recursive . --in-place  # fix
+xcrun swift-format lint --recursive .
+xcrun swift-format --recursive . --in-place
 ```
 
 Each project's `.swift-format` is authoritative. Labee projects currently agree on 2-space indentation, a 100-character line length, and at most one consecutive blank line, which also match the tool's defaults — so do not restate those numbers in a review comment, run the tool.
