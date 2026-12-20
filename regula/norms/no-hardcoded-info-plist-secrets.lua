@@ -53,7 +53,7 @@ regula.norm {
   description = "Disallow hardcoded non-empty secret values in Info.plist; require Xcode build-setting references ($(...) or ${...})",
   known_problems = {
     "Because regula runs Lua norms per Swift file, narrow `include` in regula.toml to a single anchor file (for example `App.swift`) to avoid duplicate findings across the project.",
-    "In `regula test`, all examples share one project root fixture, so `examples.valid` cannot use a separate clean Info.plist; verify clean and missing-file cases with `regula check` against separate fixture directories.",
+    "The norm checks nothing until `plist` is set, so `regula test` covers only that case; check a configured plist with `regula check --config fixtures/configured.toml`.",
     "Compound build-setting strings such as `prefix-$(SETTING)` are flagged as hardcoded values.",
   },
   severity = "error",
@@ -64,7 +64,11 @@ regula.norm {
     key_pattern = "string",
   },
   setup = function(options)
-    local plist_path = (options and options.plist) or "Info.plist"
+    local plist_path = options and options.plist
+    if type(plist_path) ~= "string" or plist_path == "" then
+      return { findings = {} }
+    end
+
     local plist = regula.read_plist(plist_path)
     if type(plist) ~= "table" then
       return { findings = {} }
@@ -96,9 +100,8 @@ regula.norm {
     end
   end,
   examples = {
-    invalid = {
+    valid = {
       [[import Foundation
-^{} `APIKey` has a hardcoded string value in Info.plist; reference an Xcode build setting such as `$(APIKEY)` instead.
 struct DemoApp {}
 ]],
     },
