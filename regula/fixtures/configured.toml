@@ -1,0 +1,24 @@
+builtins = false
+root = "."
+
+lua = [
+  "../norms/domain-terminology-guard.lua",
+  "../norms/no-hardcoded-info-plist-secrets.lua",
+  "../norms/no-production-store-in-preview.lua",
+  "../norms/release-pbxproj-no-code-coverage.lua",
+]
+
+[norms.domain-terminology-guard]
+forbidden = ["LegacyTerm"]
+replacement = "ModernTerm"
+
+[norms.no-production-store-in-preview]
+types = ["ProductionStore"]
+
+[norms.no-hardcoded-info-plist-secrets]
+include = ["Sample.swift"]
+plist = "Info.plist"
+
+[norms.release-pbxproj-no-code-coverage]
+include = ["Sample.swift"]
+pbxproj = "Demo.xcodeproj/project.pbxproj"
