@@ -8,7 +8,7 @@ when_to_use: Triggers on "test", "テスト", "mock", "stub", "TDD", "テスト�
 
 Labee's test standards: Swift Testing with `@Test`, AAA structure, and protocol-based test doubles. Read the reference before writing or reviewing tests.
 
-Rules a tool can check (test naming, AAA markers, struct suites, no XCTest, no shared state) are checked by regula with the baseline in swift-core's `references/regula.md`, so they are not restated here. Every project places a `regula.toml` at its root; read a norm's rule with `regula explain <norm>`.
+Rules a tool can check (test naming, AAA markers, struct suites, no XCTest, no shared state) are checked by regula, so they are not restated here. Every project places a `regula.toml` at its root; read a norm's rule with `regula explain <norm>`.
 
 Mocks carry a hard rule that is easy to break by accident: mock the protocol below a UseCase and let the real UseCase run.
 
