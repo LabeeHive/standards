@@ -1,0 +1,80 @@
+lua = [
+  "norms/comment-allowed-only.lua",
+  "norms/domain-terminology-guard.lua",
+  "norms/no-hardcoded-info-plist-secrets.lua",
+  "norms/no-literal-accessibility-identifier.lua",
+  "norms/no-literal-appstorage-key.lua",
+  "norms/no-mock-bool-called-flag.lua",
+  "norms/no-production-store-in-preview.lua",
+  "norms/plain-button-hit-area.lua",
+  "norms/release-pbxproj-no-code-coverage.lua",
+]
+
+[norms.nonisolated-extension]
+enabled = true
+
+[norms.protocol-suffix]
+enabled = true
+
+[norms.localization-key-shape]
+enabled = true
+
+[norms.one-type-per-file]
+enabled = true
+count_private = false
+exempt_files = ["main", "Package", "Previews"]
+skip_extension_files = true
+
+[norms.extension-file]
+enabled = true
+
+[norms.extensions-at-end]
+enabled = true
+
+[norms.bool-name-prefix]
+accept_verb_forms = false
+
+[norms.member-order]
+enabled = true
+enforced_style = "sections"
+
+[norms.redundant-type-annotation]
+enforced_style = "inferred"
+
+[norms.final-class]
+enabled = true
+
+[norms.tests-no-xctest]
+enabled = true
+
+[norms.test-name-shape]
+enabled = true
+enforced_style = "segments"
+
+[norms.aaa-markers]
+enabled = true
+
+[norms.preview-present]
+enabled = true
+
+[norms.file-name-matches-type]
+exempt_files = ["main", "Package", "Previews"]
+
+[norms.mark-format]
+severity = "error"
+
+[norms.unhandled-throwing-task]
+severity = "warning"
+
+[norms.no-print]
+severity = "warning"
+calls = ["print", "debugPrint", "dump"]
+
+[norms.no-silent-try]
+enabled = true
+
+[norms.no-periodic-timer]
+enabled = true
+
+[norms.suppression-reason]
+enabled = true
